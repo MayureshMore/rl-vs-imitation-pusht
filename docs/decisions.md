@@ -57,6 +57,13 @@ entry that says why. Owner: the lead (MM).
 - W&B: project `rl-vs-imitation-pusht` in each person's own entity (`WANDB_ENTITY` empty) until
   `<wandb-team>` exists.
 
+## 2026-11-29: interfaces frozen
+- docs/plan.md section 2 is frozen and pinned by `tests/test_interfaces.py` (MM-1, #2). A change
+  to one of them updates that section and the test in the same PR, reviewed by every workstream
+  that uses it.
+- Per-episode files are named `<run_id>__<step>` with `<step>` = the larger of env and gradient
+  steps. Before this, an RL run's step-0 evaluation was saved as `<run_id>__final.json`.
+
 ## 2026-11-29: plan approved
 - `docs/plan.md` approved by the lead: milestones M0-M5, the workstream interfaces in its section 2
   and the task list in its section 3. Interfaces are frozen by the MM-1 PR; changing one after that
