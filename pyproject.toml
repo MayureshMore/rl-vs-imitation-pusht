@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rl-vs-imitation-pusht"
+version = "0.1.0"
+description = "Imitation learning vs reinforcement learning on Push-T, scored by one shared evaluation"
+readme = "README.md"
+requires-python = ">=3.10"
+# Versions this repo was tested with. LeRobot's [pusht] extra brings gym-pusht.
+dependencies = [
+    "lerobot[pusht]==0.4.4",
+    "gym-pusht==0.1.8",
+    "stable-baselines3==2.9.2",
+    "gymnasium>=1.0",
+    "wandb",
+    "tensorboard",
+    "pyyaml",
+    "pandas",
+    "matplotlib",
+    "imageio",
+    "shapely",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+pusht-eval = "pushtbench.evaluate:main"
+
+[tool.setuptools]
+packages = ["pushtbench"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["E731"]  # small lambdas are clearer in a few one-liners
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*.py" = ["E402"]  # scripts put the repo on sys.path before importing pushtbench
+"tests/*.py" = ["E402"]
+"notebooks/*" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::UserWarning"]
