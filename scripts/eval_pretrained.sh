@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Week 6, step 1: reproduce the pretrained Diffusion Policy (lerobot/diffusion_pusht) before
+# ZP-3: reproduce the pretrained Diffusion Policy (lerobot/diffusion_pusht) before
 # training anything. Its model card reports 65.4% success over 500 episodes (LeRobot@3c0a209).
 # 50 episodes give a 95% interval of roughly +/-13 points, so ~52-78% counts as reproduced.
 #
