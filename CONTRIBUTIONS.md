@@ -31,7 +31,8 @@ BC/demo-buffer hybrids, UCB reward-shaping bandit). Owns scope, `docs/decisions.
 Owns: Diffusion Policy at 2-4 demo fractions (and ACT, BC). Takes over the imitation code listed
 above under MM.
 
-- _Add entries as PRs land._
+- 2026-11-30: Plain BC on keypoints at 10/25/50/100% of the demos, seed 0, scored with the
+  shared evaluation (ZP-6, #14); BC rows now record a repo-relative checkpoint path.
 
 ## Shradha Pujari (SP): evaluation and results workstream
 
