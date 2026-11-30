@@ -26,9 +26,11 @@ jobs:
         with:
           python-version: "3.10"
           cache: pip
+      # CPU torch first, pinned to the tested version: LeRobot 0.4.4 needs torch < 2.11, and an
+      # unpinned CPU install gets replaced by the CUDA build from PyPI, which fills the runner's disk.
       - name: Install (CPU torch first, so pip doesn't pull the CUDA build)
         run: |
-          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -e ".[dev]"
           pip uninstall -y opencv-python opencv-python-headless
           pip install opencv-python-headless==4.12.0.88
