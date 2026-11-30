@@ -20,6 +20,8 @@ BC/demo-buffer hybrids, UCB reward-shaping bandit). Owns scope, `docs/decisions.
   - Tests for all of the above; team setup files and `docs/plan.md`.
   - Setup findings: demo replay and reward checks, `reset_to_state` offset, LeRobot subset bug,
     OpenCV/SDL conflict (NOTES.md, 2026-11-29).
+- 2026-11-29: plan v2 (docs/plan.md): tasks for all three by week, priorities, cut lines, issues
+  #23-#28.
 - 2026-11-29, MM-1 (#2): interface tests for all three workstreams (`tests/test_interfaces.py`),
   the RL run-ID helper, and a fix in the evaluation workstream's per-episode file names (step-0
   RL evaluations were saved as `final`).
