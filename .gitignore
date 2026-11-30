@@ -1,0 +1,34 @@
+# Checkpoints, logs and W&B run folders (models are big; W&B links and results/ are the proof)
+outputs/
+wandb/
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.bin
+
+# Datasets live on the Hugging Face Hub, never in git
+data/
+*.parquet
+*.zarr/
+
+# Large media: keep the README GIFs and plots, not videos
+*.mp4
+*.mov
+!media/gifs/*.gif
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Secrets
+.env
+*.token

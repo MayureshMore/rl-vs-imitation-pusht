@@ -1,0 +1,28 @@
+# Handoff
+
+Updated at the end of every session: done, next, blockers, who drove. Newest at the top.
+
+## 2026-11-29 (driver: MM)
+
+**Done**
+- Built the first version of the whole repo (see CONTRIBUTIONS.md) and smoke-tested every entry
+  point into a scratch folder: SAC, PPO, BC→SAC, BC→PPO, SAC demo buffer, BC, UCB, even split,
+  LeRobot training of Diffusion (keypoints and images) and ACT on 21 demos with resume, scoring
+  LeRobot checkpoints, plots, summary table, GIFs. `pytest -q`: 25 passed.
+- Team setup files: CLAUDE.md, CODEOWNERS, PR template, CONTRIBUTIONS.md, STATUS, decisions,
+  pre-commit, CI workflow. `docs/plan.md` with workstream issues, approved by MM.
+- GitHub: private repo `MayureshMore/rl-vs-imitation-pusht`, labels, milestones M0-M5, issues
+  #1-#20 from docs/plan.md section 3 (MM's assigned); ZP and SP invited with write access.
+
+**Next**
+- ZP and SP: accept the repo invite; MM then assigns them their issues (#9-#20).
+- Setup PR (closes #1): ZP reviews the imitation commit, SP the evaluation commit; rebase-merge after CI.
+- Then each owner drives their own first issue (docs/plan.md section 4).
+
+**Blockers**
+- None for P5. Team-wide: Hugging Face org and W&B team are still open (CLAUDE.md section 1).
+
+**Notes for the next driver**
+- Scoring Diffusion Policy on the Mac's GPU is very slow (2 episodes took ~30 min with the machine
+  loaded); score on the Colab GPU.
+- Activate the env first: `conda activate pusht`.
