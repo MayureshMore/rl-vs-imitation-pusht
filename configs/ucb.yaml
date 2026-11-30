@@ -1,0 +1,19 @@
+# UCB1 vs even split over 4 reward-shaping arms (pushtbench/run_ucb.py).
+# Arms are defined in pushtbench/envs.py: SHAPING_VARIANTS.
+algo_config: configs/rl/sac.yaml
+arms: [env, env_success, reach, reach_goal]
+total_budget: 1_000_000   # env steps shared by all arms (same as one pure-SAC run)
+chunk_steps: 50_000       # env steps per pull -> 20 pulls, the first 4 try each arm once
+val_episodes: 20          # validation seeds 5000+, never the test seeds
+# Score of a pull, in [0, 1]. Success can stay at 0% for every arm early on, which would leave
+# UCB nothing to compare, so the default is max coverage (avg_max_reward). Use success_rate
+# once runs reach non-zero success.
+arm_metric: avg_max_reward
+ucb:
+  # Exploration bonus = c * sqrt(2 ln t / n). Simulated with 4 rising learning curves whose
+  # ceilings differ by 0.10 and 20 pulls (tests/test_ucb.py):
+  #   c=1.0 (textbook): best arm gets ~6/20 pulls, barely more than the even split's 5
+  #   c=0.5:            best arm gets >= 8/20 in every seed
+  #   c=0.2:            ~13/20 on average, but some seeds lock onto a worse arm (1/20)
+  c: 0.5
+  value: last   # score an arm by its latest result (learning curves rise); "mean" = textbook UCB1
