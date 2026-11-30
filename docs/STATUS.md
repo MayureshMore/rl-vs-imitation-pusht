@@ -21,3 +21,5 @@ Updated by the lead (MM) before each weekly sync.
 - GPU quota for Diffusion runs (TODO(measure) s/step on the Colab GPU).
 - Wall-clock CPU hours are inflated when the laptop is shared with other jobs.
 - Team start order says P5 starts after P2's M3.
+- `main` has no GitHub branch protection while the repo is private on the free plan; the merge
+  rules hold by convention (docs/decisions.md).
