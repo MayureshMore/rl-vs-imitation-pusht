@@ -23,7 +23,9 @@ Team start order: P5 starts after P2's M3, so weeks are relative to the P5 start
 
 ## 2. Interfaces between the workstreams
 
-Agree these first (M1). Changing one afterwards needs a PR reviewed by every workstream that uses it.
+Frozen 2026-11-29 (MM-1, #2) and pinned by `tests/test_interfaces.py`, which CI runs. Changing
+one now needs a PR reviewed by every workstream that uses it, with this section and the test
+updated in the same PR.
 
 ### 2.1 Observation and action space (owner MM, used by ZP and SP)
 `pushtbench/envs.py`
@@ -53,7 +55,8 @@ Implementations: `SB3Policy` (MM's models), `LeRobotPolicy`, `BCPolicy` (ZP's mo
 - `run_episodes(policy, n_episodes=50, seed_start=1000, gif_prefix=None, ...) -> dict` with
   `success_rate, success_ci_low, success_ci_high, avg_sum_reward, avg_max_reward, avg_ep_len, per_episode, gifs`.
 - `evaluate_and_log(policy, meta: dict, ...)`: runs the test protocol, appends one row to
-  `results/evals.csv`, writes `results/eval_details/<run_id>__<step>.json`.
+  `results/evals.csv`, writes `results/eval_details/<run_id>__<step>.json`, where `<step>` is the
+  larger of `env_steps` and `train_steps` (`final` if neither is given).
 - `meta` keys = the columns below; unknown keys raise.
 
 ### 2.5 Result files (owner SP; columns are append-only)
@@ -67,7 +70,9 @@ Implementations: `SB3Policy` (MM's models), `LeRobotPolicy`, `BCPolicy` (ZP's mo
   arm_steps, total_steps, val_success_rate, val_avg_max_reward, score, ucb_scores, counts, train_hours_total`.
 
 ### 2.6 Names and locations
-- `run_id`: `<method>[_f<demo_frac>]_s<seed>`, e.g. `sac_s0`, `diffusion_keypoints_f0.25_s0`.
+- `run_id`: `<method>[_f<demo_frac>]_s<seed>`, e.g. `sac_s0`, `diffusion_keypoints_f0.25_s0`
+  (`default_run_id` in `train_rl.py`; `RUN_ID` in `train_il.sh`). UCB: `<mode>_s<seed>` for the
+  selected arm's row and `<mode>_s<seed>_<arm>` for each arm's final test row.
 - W&B project `rl-vs-imitation-pusht`; run name per team rule `<initials>-<experiment>-s<seed>`
   (not yet: task SP-3).
 - Checkpoints (git-ignored): SB3 `outputs/<run_id>/checkpoints/step_<9 digits>.zip` and `final.zip`;
