@@ -33,6 +33,23 @@ Updated at the end of every session: done, next, blockers, who drove. Newest at 
 - `lerobot/pusht` (images): the Hub's `main` differs from tag `v3.0`, which LeRobot trains on.
 - A local `outputs/pretrained/diffusion_pusht` migrated after 2026-11-30 has no stats; delete it.
 
+## 2026-11-30, second session (driver: MM): SAC seeds done, hover confirmed
+
+**Done**
+- MM-2 (#3): SAC, 3 seeds x 1M steps, about 2.4 train hours each; success 0/50 at 1M for all
+  three. Timing and results are in NOTES.md. D1 is in docs/decisions.md: the budget stays at 1M.
+- MM-3 (#4): the curves show SAC hovering at about 80% coverage. `scripts/plot_hover.py` makes
+  `plots/sac_hover.png`.
+
+**Next**
+- MM: `env_success`, 3 seeds x 1M (running from this branch), then the failure/fix entry.
+- MM: `wandb login`, then `wandb sync outputs/sac_s*/wandb/offline-run-*` in the run's checkout to
+  get the W&B links.
+- SP-7 and SP-2 before the SAC rows go into `results/`. Until then they live outside the repo.
+
+**Blockers**
+- Unchanged: #21, #22 and #29 wait on reviews from ZP and SP.
+
 ## 2026-11-30 (driver: ZP): ZP-2 regression test for the subset sampler fix
 
 **Done**
