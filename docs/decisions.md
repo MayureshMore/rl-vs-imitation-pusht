@@ -68,3 +68,13 @@ entry that says why. Owner: the lead (MM).
 - `docs/plan.md` approved by the lead: milestones M0-M5, the workstream interfaces in its section 2
   and the task list in its section 3. Interfaces are frozen by the MM-1 PR; changing one after that
   needs a PR reviewed by every workstream that uses it.
+
+## 2026-11-30: LeRobot subset sampler fix stays local, not reported upstream (ZP-2, #10)
+- The bug (`EpisodeAwareSampler` yields full-dataset frame indices when `--dataset.episodes`
+  loads a subset) is already fixed upstream: from LeRobot v0.6.0 the sampler takes an
+  `absolute_to_relative_idx` map and `lerobot_train.py` passes the dataset's map. v0.4.4, v0.5.0
+  and v0.5.1 still have the bug. So there is nothing new to report.
+- We stay on the pinned 0.4.4 with `pushtbench.lerobot_train`'s patch; upgrading mid-project
+  would change the training code under the runs being compared.
+- `tests/test_lerobot_subset.py` pins the fix and also checks that the unpatched 0.4.4 sampler
+  still goes out of range. If that check starts failing after an upgrade, drop the patch.
