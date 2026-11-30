@@ -25,6 +25,9 @@ BC/demo-buffer hybrids, UCB reward-shaping bandit). Owns scope, `docs/decisions.
 - 2026-11-29, MM-1 (#2): interface tests for all three workstreams (`tests/test_interfaces.py`),
   the RL run-ID helper, and a fix in the evaluation workstream's per-episode file names (step-0
   RL evaluations were saved as `final`).
+- 2026-11-30, MM-2 (#3) and MM-3 (#4): ran SAC with 3 seeds to 1M steps, measured the timing and
+  set D1. Found that SAC hovers under the success bar, using `scripts/plot_hover.py` (a plot in
+  the evaluation workstream's `plots/`).
 
 ## Zeel Patel (ZP): imitation workstream
 
