@@ -92,7 +92,7 @@ def main(argv=None) -> None:
     from .demos import episodes_for_frac, load_bc_pairs
     from .evaluate import evaluate_and_log, summary_line
     from .policies import BCPolicy
-    from .results import Stopwatch, device_name, run_dir
+    from .results import Stopwatch, device_name, rel, run_dir
     from .tracking import finish_wandb, init_wandb, log_wandb
 
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -130,7 +130,7 @@ def main(argv=None) -> None:
         "train_steps": args.steps,
         "train_hours": round(sw.hours, 5),
         "device": device_name("cpu"),
-        "checkpoint": str(out / "bc.pt"),
+        "checkpoint": rel(out / "bc.pt").replace("\\", "/"),  # repo-relative, same on every OS
     }
     res = evaluate_and_log(BCPolicy(net), meta, n_episodes=args.n_episodes)
     log_wandb(
