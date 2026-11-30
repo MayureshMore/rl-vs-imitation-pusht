@@ -159,9 +159,18 @@ def evaluate_and_log(
         )
         row["eval_seed_start"] = TEST_SEED_START
         append_eval_row(row)
-        tag = f"{meta.get('run_id', 'run')}__{meta.get('env_steps') or meta.get('train_steps') or 'final'}"
-        write_json({"meta": meta, **res}, results_dir() / "eval_details" / f"{tag}.json")
+        write_json({"meta": meta, **res}, results_dir() / "eval_details" / f"{detail_tag(meta)}.json")
     return res
+
+
+def detail_tag(meta: dict) -> str:
+    """`<run_id>__<step>` for results/eval_details/: the larger of env_steps and train_steps.
+
+    RL rows have env steps (0 at the first eval), IL rows have gradient steps and env_steps = 0.
+    "final" only when neither is given.
+    """
+    steps = [int(meta[k]) for k in ("env_steps", "train_steps") if meta.get(k) not in (None, "")]
+    return f"{meta.get('run_id', 'run')}__{max(steps) if steps else 'final'}"
 
 
 def summary_line(res: dict) -> str:
