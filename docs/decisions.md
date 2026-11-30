@@ -57,6 +57,13 @@ entry that says why. Owner: the lead (MM).
 - W&B: project `rl-vs-imitation-pusht` in each person's own entity (`WANDB_ENTITY` empty) until
   `<wandb-team>` exists.
 
+## 2026-11-29: plan v2
+- docs/plan.md v2 replaces v1: same workstreams, interfaces and milestones; tasks rebalanced to about
+  12 sessions per person, ordered by week (W0-W3), with priorities P0/P1/P2, decision points
+  D1-D3 and a cut order (ACT → images at fractions → the 50% fraction → PPO → UCB → one hybrid).
+  P0 is never cut. Six new issues (#23-#28); #1-#20 rewritten to match.
+- Reviews rotate: MM's PRs → ZP, ZP's → SP, SP's → MM.
+
 ## 2026-11-29: interfaces frozen
 - docs/plan.md section 2 is frozen and pinned by `tests/test_interfaces.py` (MM-1, #2). A change
   to one of them updates that section and the test in the same PR, reviewed by every workstream
