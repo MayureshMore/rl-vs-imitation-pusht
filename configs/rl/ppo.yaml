@@ -1,0 +1,23 @@
+# PPO on Push-T keypoints. On-policy, so it gets a bigger env-step budget than SAC;
+# plots compare both on the same env-steps axis.
+# Train 3 seeds: python -m pushtbench.train_rl --algo ppo --seed {0,1,2}
+algo: ppo
+total_timesteps: 5_000_000
+eval_every: 250_000
+n_envs: 8
+policy_kwargs:
+  net_arch:
+    pi: [256, 256]
+    vf: [256, 256]
+  log_std_init: -0.5
+hyperparams:
+  learning_rate: 3.0e-4
+  n_steps: 512          # per env -> 4096 steps per update
+  batch_size: 256
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.0
+  vf_coef: 0.5
+  max_grad_norm: 0.5

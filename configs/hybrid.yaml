@@ -1,0 +1,12 @@
+# Settings for the hybrids (train_rl.py --bc-init / --demo-buffer). The RL part uses the
+# same configs/rl/<algo>.yaml as pure RL, so the only difference is the demos.
+bc_init:
+  steps: 20_000             # BC gradient steps before RL starts (counted in train_hours)
+  batch_size: 256
+  lr: 1.0e-3
+  critic_warmup_steps: 20_000   # actor frozen for this many env steps while the critic learns
+  sac_learning_starts: 0        # otherwise SAC acts at random first and wastes the BC actor
+  ppo_log_std_init: -1.5        # std ~0.22 in [-1, 1] units (~57 px): explore near the BC policy
+demo_buffer:
+  demo_ratio: 0.5           # share of each SAC batch drawn from demos (RLPD uses 0.5)
+  learning_starts: 1_000
