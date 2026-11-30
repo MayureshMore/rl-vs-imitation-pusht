@@ -1,0 +1,48 @@
+# Review requests follow workstream ownership (see CLAUDE.md section 12).
+# Later rules win, so the default owner (the lead) comes first.
+
+*                               @MayureshMore
+
+# RL: Push-T wrapper for SB3, SAC, PPO, hybrids, UCB (MM)
+/pushtbench/envs.py             @MayureshMore
+/pushtbench/rl.py               @MayureshMore
+/pushtbench/train_rl.py         @MayureshMore
+/pushtbench/ucb.py              @MayureshMore
+/pushtbench/run_ucb.py          @MayureshMore
+/configs/rl/                    @MayureshMore
+/configs/hybrid.yaml            @MayureshMore
+/configs/ucb.yaml               @MayureshMore
+/tests/test_envs.py             @MayureshMore
+/tests/test_ucb.py              @MayureshMore
+
+# Imitation: Diffusion Policy at demo fractions, ACT, BC (ZP)
+/pushtbench/demos.py            @zeelpatel2
+/pushtbench/bc.py               @zeelpatel2
+/pushtbench/lerobot_train.py    @zeelpatel2
+/scripts/train_il.sh            @zeelpatel2
+/scripts/eval_il.py             @zeelpatel2
+/scripts/eval_pretrained.sh     @zeelpatel2
+/scripts/make_subsets.py        @zeelpatel2
+/scripts/check_demos.py         @zeelpatel2
+/configs/il/                    @zeelpatel2
+/notebooks/                     @zeelpatel2
+/docs/demo_data.md              @zeelpatel2
+/tests/test_demos.py            @zeelpatel2
+
+# Shared evaluation, compute/cost accounting, results pipeline, plots (SP)
+/pushtbench/evaluate.py         @Shradhapujari
+/pushtbench/policies.py         @Shradhapujari
+/pushtbench/results.py          @Shradhapujari
+/pushtbench/tracking.py         @Shradhapujari
+/scripts/plot_results.py        @Shradhapujari
+/scripts/make_gifs.py           @Shradhapujari
+/scripts/run_seeds.sh           @Shradhapujari
+/docs/eval_protocol.md          @Shradhapujari
+/results/                       @Shradhapujari
+/plots/                         @Shradhapujari
+/tests/test_evaluate.py         @Shradhapujari
+
+# Lead-owned project docs
+/CLAUDE.md                      @MayureshMore
+/docs/decisions.md              @MayureshMore
+/docs/plan.md                   @MayureshMore

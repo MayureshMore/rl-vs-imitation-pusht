@@ -1,0 +1,58 @@
+# Decisions
+
+Dated entries for every design or evaluation decision. Changing an earlier decision needs a new
+entry that says why. Owner: the lead (MM).
+
+## 2026-11-29: scope is the minimum version plus lead-added extras
+- Core comparison (team scope): Diffusion Policy at several demo fractions vs SAC with 3 seeds, on
+  the **same keypoint observations** (T corners + agent position, `lerobot/pusht_keypoints`), one
+  shared 50-episode evaluation.
+- Added by the lead: Diffusion Policy and ACT on images (`lerobot/pusht`), PPO with 3 seeds, the
+  BC→RL and demo-buffer hybrids, plain BC, and the UCB reward-shaping bandit.
+- The headline comparison is the same-observation one (`diffusion_keypoints` vs `sac`); image
+  results are reported separately.
+
+## 2026-11-29: evaluation protocol (frozen before any experiment)
+- 50 episodes on unmodified `gym_pusht/PushT-v0`, 300-step limit; episode k reset with seed
+  1000 + k (seeds 1000-1049, same as `lerobot-eval --seed=1000`); torch/numpy reseeded per episode.
+- Success = the env's `is_success` flag (coverage > 95%) at any step. Also logged: average sum of
+  env rewards, average max reward, average episode length, 95% Wilson interval.
+- Choices (bandit arm scores, any early stopping) use validation seeds 5000 + k, never test seeds.
+- Reported number per run = its final checkpoint; best checkpoint shown for reference only.
+- Train hours = wall-clock training time, evaluation excluded, with the hardware named. RL timing
+  runs only on an otherwise idle machine.
+- Details: `docs/eval_protocol.md`. Implementation: `pushtbench/evaluate.py`.
+
+## 2026-11-29: demo fractions
+- Nested subsets of the 206 demos, fixed by seed 0: 10% = 21, 25% = 52, 50% = 103, 100% = 206
+  episodes (`configs/il/demo_subsets.json`). The team scope asks for 2-3; four were kept because
+  the lead added them, and 50% can be dropped if GPU time runs short.
+- Same number of gradient steps for every fraction.
+
+## 2026-11-29: pretrained baselines to reproduce first
+- Images: `lerobot/diffusion_pusht`, model card 65.4% success over 500 episodes. Needs migration
+  to LeRobot 0.4 processors (`scripts/eval_pretrained.sh`).
+- Keypoints: `lerobot/diffusion_pusht_keypoints`, its `eval_info.json` reports 71.0% over 500
+  episodes. Its config uses an older LeRobot format; whether 0.4.4 can load it is TODO(measure).
+- With 50 episodes the 95% interval is about ±13 points, so "reproduced" means landing inside it.
+
+## 2026-11-29: UCB settings
+- UCB1 (no context) with c = 0.5 and "latest score" as the arm value; arm score = max coverage on
+  20 validation episodes. With 20 pulls and 0.1 gaps, simulated c = 1 gives the best arm ~6/20
+  pulls (even split 5) and c = 0.2 can starve it (`tests/test_ucb.py`).
+
+## 2026-11-29: no attribution trailers
+- No `Co-Authored-By`, `Authored-by` or similar lines in commits, PRs or files in this repo. Pair
+  contributions are recorded in `CONTRIBUTIONS.md`. Commit author = the human driving the session.
+
+## 2026-11-29: where P5 lives
+- GitHub: `MayureshMore/rl-vs-imitation-pusht`, private until there are real results; ZP and SP
+  are collaborators. Move it if the team creates a GitHub organization.
+- Hugging Face: nothing uploaded by P5; `<hf-org>` stays an open team decision.
+- W&B: project `rl-vs-imitation-pusht` in each person's own entity (`WANDB_ENTITY` empty) until
+  `<wandb-team>` exists.
+
+## 2026-11-29: plan approved
+- `docs/plan.md` approved by the lead: milestones M0-M5, the workstream interfaces in its section 2
+  and the task list in its section 3. Interfaces are frozen by the MM-1 PR; changing one after that
+  needs a PR reviewed by every workstream that uses it.
