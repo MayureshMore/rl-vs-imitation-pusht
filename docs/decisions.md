@@ -48,6 +48,11 @@ entry that says why. Owner: the lead (MM).
 ## 2026-11-29: where P5 lives
 - GitHub: `MayureshMore/rl-vs-imitation-pusht`, private until there are real results; ZP and SP
   are collaborators. Move it if the team creates a GitHub organization.
+- GitHub only allows branch protection on a private repo with GitHub Pro, so `main` is not
+  protected by GitHub yet. Until the repo goes public (then protect it: CI `lint` + `test`
+  required, 1 approval, no force-push), the CLAUDE.md section 3 rules hold by convention:
+  no direct pushes, 1 approval from someone other than the author, CI green, rebase-merge only
+  (squash and merge commits are switched off in the repo settings).
 - Hugging Face: nothing uploaded by P5; `<hf-org>` stays an open team decision.
 - W&B: project `rl-vs-imitation-pusht` in each person's own entity (`WANDB_ENTITY` empty) until
   `<wandb-team>` exists.
