@@ -1,0 +1,11 @@
+name: pusht
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      - -e .[dev]
+# After creating the env, keep only the headless OpenCV build (see docs/setup.md):
+#   pip uninstall -y opencv-python opencv-python-headless
+#   pip install opencv-python-headless==4.12.0.88
