@@ -2,6 +2,16 @@
 
 Updated at the end of every session: done, next, blockers, who drove. Newest at the top.
 
+## 2026-11-30 (driver: MM): repo public, `main` protected
+
+**Done**
+- Repo made public; `main` now protected by GitHub (PRs only, 1 approval, CI `lint` + `test`,
+  no force-push or deletion, admins included). gitleaks found no secrets in the full history.
+
+**Next**
+- Unchanged: ZP and SP review #21, #22 and #29; MM merges them in that order. GitHub now
+  blocks #21 until it has an approval.
+
 ## 2026-11-29, third session (driver: MM): plan v2
 
 **Done**
