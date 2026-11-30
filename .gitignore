@@ -32,3 +32,6 @@ __pycache__/
 # Secrets
 .env
 *.token
+
+# Heartbeats of running IL training sessions (scripts/train_il.sh)
+results/.il_open/
