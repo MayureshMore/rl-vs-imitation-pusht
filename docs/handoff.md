@@ -2,6 +2,20 @@
 
 Updated at the end of every session: done, next, blockers, who drove. Newest at the top.
 
+## 2026-11-29, third session (driver: MM): plan v2
+
+**Done**
+- docs/plan.md v2 approved: about 12 sessions per person over W0-W3, priorities P0-P2, decision
+  points D1-D3, cut order, compute plan, review rotation. PLAN.md commands tagged by owner.
+- GitHub: labels P0/P1/P2; new issues #23-#28; #1-#20 rewritten to match v2.
+
+**Next**
+- ZP and SP: accept the invite; MM assigns #9-#20 and #24-#28 to them.
+- W0 tasks in docs/plan.md section 4.
+
+**Blockers**
+- Reviews of #21, #22 and this PR wait on the invites.
+
 ## 2026-11-29, second session (driver: MM): MM-1 interfaces (#2)
 
 **Done**
