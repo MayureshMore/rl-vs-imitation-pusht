@@ -94,3 +94,16 @@ entry that says why. Owner: the lead (MM).
   would change the training code under the runs being compared.
 - `tests/test_lerobot_train.py` pins the fix and also checks that the unpatched 0.4.4 sampler
   still goes out of range. If that check starts failing after an upgrade, drop the patch.
+
+## 2026-11-30: D1, SAC step budget stays at 1M env steps per seed
+- Measured (MM-2, #3): 3 seeds in parallel on the M3 Max, 2 torch threads each, take 2.41-2.47
+  train hours to 1M. Three seeds fit in one afternoon, well inside the plan's nights in W1-W2.
+  Timing and machine load are in NOTES.md (2026-11-30).
+- The rule set before the runs: if success is still rising at 1M, raise the budget and rerun all
+  three seeds alike. It is not: success is 0/50 for every seed at 1M and never above 1/50. So the
+  budget stays at 1M, and `configs/rl/sac.yaml` is unchanged.
+- Average max reward is still rising for two seeds, but the curves show SAC holding the T at about
+  80% coverage instead of finishing (MM-3, `plots/sac_hover.png`). More steps don't address that.
+  The `env_success` variant does, so it runs next at the same 1M budget.
+- Revisit if `env_success` also stays near 0% while its reward is still rising at 1M. That would
+  be a new entry, with all seeds rerun alike.
