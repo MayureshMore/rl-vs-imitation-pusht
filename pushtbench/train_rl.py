@@ -55,6 +55,11 @@ def method_name(algo: str, bc_init: bool, demo_buffer: bool, shaping: str) -> st
     return name if shaping == "env" else f"{name}_{shaping}"
 
 
+def default_run_id(method: str, seed: int, demo_frac: float | None = None) -> str:
+    """`<method>[_f<demo_frac>]_s<seed>` (docs/plan.md section 2.6); IL runs use the same form."""
+    return f"{method}_s{seed}" if demo_frac is None else f"{method}_f{demo_frac:.2f}_s{seed}"
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--algo", choices=["sac", "ppo"], required=True)
@@ -86,7 +91,7 @@ def main(argv=None) -> None:
     uses_demos = args.bc_init or args.demo_buffer
     method = method_name(args.algo, args.bc_init, args.demo_buffer, args.shaping)
     family = "hybrid" if uses_demos else "rl"
-    run_id = args.run_id or (f"{method}_f{args.demo_frac:.2f}_s{args.seed}" if uses_demos else f"{method}_s{args.seed}")
+    run_id = args.run_id or default_run_id(method, args.seed, args.demo_frac if uses_demos else None)
     out = run_dir(run_id)
 
     overrides = {}
