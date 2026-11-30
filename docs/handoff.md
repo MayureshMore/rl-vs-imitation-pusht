@@ -2,6 +2,22 @@
 
 Updated at the end of every session: done, next, blockers, who drove. Newest at the top.
 
+## 2026-11-29, second session (driver: MM): MM-1 interfaces (#2)
+
+**Done**
+- `tests/test_interfaces.py` pins docs/plan.md section 2 (obs/action space, demos, policy
+  adapters, evaluation call, CSV columns, run IDs, checkpoint names); section 2 marked frozen.
+- Fixed: an RL run's step-0 evaluation was saved as `<run_id>__final.json`.
+- CI on the setup PR (#21) fixed by pinning CPU torch 2.10.0; Auto-fix is on for #21.
+
+**Next**
+- ZP and SP: accept the repo invite, review #21 (their commits) and the interfaces PR (2.2 for
+  ZP, 2.3-2.5 for SP).
+- MM: after both merge, MM-2 (#3) SAC seeds on an idle machine.
+
+**Blockers**
+- Reviews need ZP and SP to accept the invite first.
+
 ## 2026-11-29 (driver: MM)
 
 **Done**
