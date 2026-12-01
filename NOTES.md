@@ -19,6 +19,20 @@ Newest entries at the top. Write problems down while they happen, not afterwards
 
 ## Log
 
+### 2026-12-01 (driver: MM)
+- **Finding: the demo buffer holds no successful transitions.** In `lerobot/pusht_keypoints`,
+  `next.success` is false for every frame, and the largest `next.reward` is 0.949 (about 90%
+  coverage). `load_demo_transitions` gives 25,444 transitions from the 206 demos, 0 of them done.
+  The 7 demos that end above 95% (2026-11-29 entry) only get there in the simulator replay of
+  their final action. That step is not in the buffer (the last frame of each episode has no
+  recorded next state), and the dataset's own reward never reaches 1. So demos in every batch
+  (MM-5) show the agent high-coverage states, not a finish, and a success bonus never applies to
+  them.
+- **What I did:** `--demo-buffer` now runs with `--shaping env_success` (#43); the demo rewards go
+  through `envs.demo_rewards`. Variants with potential terms stay refused for the demo buffer.
+- **Started:** PPO, 3 seeds x 5M env steps (MM-4, #5), on branch `mm/exp/ppo-seeds` at `main`
+  (`7691ee7`), 08:24.
+
 ### 2026-11-30, `env_success` (driver: MM)
 - **What I did:** SAC with the `env_success` success bonus, 3 seeds x 1M env steps:
   `PYTHON="/usr/bin/time -l <python>" scripts/run_seeds.sh sac_env_success train_rl --algo sac --shaping env_success --wandb offline`

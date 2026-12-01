@@ -52,11 +52,12 @@ numbers.
   success has almost nothing to learn from. With the bonus, seeds 1 and 2 do get closer (median max
   reward 0.88; 17 and 15 of 50 episodes above 0.9, against 9 and 8 for plain SAC), but only 3 of
   150 test episodes cross the bar.
-- **Next fixes to try** (both already planned): demos in every SAC batch (MM-5, #6), which puts
-  successful transitions in front of the agent from the start, and the reach/goal shaping arms
-  (MM-6, #7), which pay for progress before the bar. One gap to close first: the demo buffer takes
-  its rewards from the dataset's `next.reward` (`pushtbench/demos.py`), so it gets no shaping terms.
-  With `--demo-buffer --shaping env_success`, only the agent's own successes would carry the bonus.
+- **Next fixes to try** (both already planned): demos in every SAC batch (MM-5, #6), which show
+  the agent high-coverage states from the start, and the reach/goal shaping arms (MM-6, #7), which
+  pay for progress before the bar. The demos don't show a finish, though: none of the 25,444 demo
+  transitions is a success (`next.success` is never true; the largest `next.reward` is 0.949, about
+  90% coverage), so the success bonus can't come from them either. #43 lets `--demo-buffer` run
+  with `--shaping env_success`.
 
 ## Watch list for the training runs
 
