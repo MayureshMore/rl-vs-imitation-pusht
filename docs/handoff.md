@@ -40,9 +40,10 @@ Updated at the end of every session: done, next, blockers, who drove. Newest at 
   until SAC succeeds in training, which it rarely does. Failure/fix entry with before/after
   numbers in `docs/failure_analysis.md`; `scripts/compare_shaping.py` makes the table.
 - CPU time measured for `env_success`: 7.07 CPU-hours for the 3 seeds (NOTES.md).
+- D1 revisited (its condition was met): SAC stays at 1M, no rerun (`docs/decisions.md`).
 
 **Next**
-- MM: decide the D1 revisit. Its condition is met (near 0% with reward still rising at 1M).
+- MM: PPO, 3 seeds (MM-4, #5), now that the machine is free.
 - MM: before MM-5, give demo-buffer transitions the shaping terms (now raw `next.reward`).
 - MM: `wandb login`, then `wandb sync outputs/sac*_s*/wandb/offline-run-*` in the run's checkout.
 - SP-7 and SP-2 before any RL rows go into `results/`.
