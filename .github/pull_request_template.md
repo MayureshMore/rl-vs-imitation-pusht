@@ -22,7 +22,7 @@ Refs #
 
 ## Workstream and owner
 
-<!-- RL (MM) | Imitation (ZP) | Evaluation & results (SP). Reviewer: someone who doesn't own this workstream. -->
+<!-- RL (MM) | Imitation and evaluation (SP) | Baselines and extras (ZP). Request both other people; the first approval merges it. -->
 
 - [ ] CONTRIBUTIONS.md updated
 - [ ] docs/decisions.md updated if a design or evaluation decision changed

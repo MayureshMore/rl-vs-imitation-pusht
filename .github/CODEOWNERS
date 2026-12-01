@@ -15,32 +15,33 @@
 /tests/test_envs.py             @MayureshMore
 /tests/test_ucb.py              @MayureshMore
 
-# Imitation: Diffusion Policy at demo fractions, ACT, BC (ZP)
-/pushtbench/demos.py            @zeelpatel2
-/pushtbench/bc.py               @zeelpatel2
-/pushtbench/lerobot_train.py    @zeelpatel2
-/scripts/train_il.sh            @zeelpatel2
-/scripts/eval_il.py             @zeelpatel2
-/scripts/eval_pretrained.sh     @zeelpatel2
-/scripts/make_subsets.py        @zeelpatel2
-/scripts/check_demos.py         @zeelpatel2
-/configs/il/                    @zeelpatel2
-/notebooks/                     @zeelpatel2
-/docs/demo_data.md              @zeelpatel2
-/tests/test_demos.py            @zeelpatel2
-
-# Shared evaluation, compute/cost accounting, results pipeline, plots (SP)
+# Imitation and evaluation: Diffusion Policy at demo fractions, shared evaluation,
+# compute/cost accounting, results pipeline, plots (SP; plan v3)
+/pushtbench/demos.py            @Shradhapujari
+/pushtbench/lerobot_train.py    @Shradhapujari
+/scripts/train_il.sh            @Shradhapujari
+/scripts/eval_il.py             @Shradhapujari
+/scripts/eval_pretrained.sh     @Shradhapujari
+/scripts/make_subsets.py        @Shradhapujari
+/scripts/check_demos.py         @Shradhapujari
+/configs/il/                    @Shradhapujari
+/notebooks/                     @Shradhapujari
+/docs/demo_data.md              @Shradhapujari
+/tests/test_demos.py            @Shradhapujari
 /pushtbench/evaluate.py         @Shradhapujari
 /pushtbench/policies.py         @Shradhapujari
 /pushtbench/results.py          @Shradhapujari
 /pushtbench/tracking.py         @Shradhapujari
 /scripts/plot_results.py        @Shradhapujari
-/scripts/make_gifs.py           @Shradhapujari
 /scripts/run_seeds.sh           @Shradhapujari
 /docs/eval_protocol.md          @Shradhapujari
 /results/                       @Shradhapujari
 /plots/                         @Shradhapujari
 /tests/test_evaluate.py         @Shradhapujari
+
+# Baselines and extras: BC, Diffusion Policy on images and ACT, GIFs (ZP; plan v3)
+/pushtbench/bc.py               @zeelpatel2
+/scripts/make_gifs.py           @zeelpatel2
 
 # Lead-owned project docs
 /CLAUDE.md                      @MayureshMore

@@ -33,6 +33,23 @@ Updated at the end of every session: done, next, blockers, who drove. Newest at 
 - `lerobot/pusht` (images): the Hub's `main` differs from tag `v3.0`, which LeRobot trains on.
 - A local `outputs/pretrained/diffusion_pusht` migrated after 2026-11-30 has no stats; delete it.
 
+## 2026-12-01 (driver: MM): plan v3, ownership rebalanced
+
+**Done**
+- docs/plan.md v3: SP takes the Diffusion Policy experiment (SP-10, SP-11, SP-12 on issues #11,
+  #12, #24) and the imitation write-up (SP-9); ZP owns BC (3 seeds), Diffusion on images and ACT,
+  and the GIFs (ZP-6, ZP-5, ZP-8). CLAUDE.md section 12, CODEOWNERS, CONTRIBUTIONS.md owners,
+  PLAN.md and the README owner table match. Decision in docs/decisions.md.
+
+**Next**
+- ZP and SP: review this PR (it changes both your workstreams).
+- SP: SP-10 (Colab timing, `scripts/eval_pretrained.sh`), then SP-11.
+- ZP: finish #30-#33; ZP-6 with 3 seeds once #35 and #36 merge.
+- MM: reassign and rewrite issues #11, #12, #24, #25, #20, #28, #14, #6, #8, #18 to match v3.
+
+**Blockers**
+- This PR is stacked on #29 and merges after it.
+
 ## 2026-11-30 (driver: ZP): ZP-2 regression test for the subset sampler fix
 
 **Done**
