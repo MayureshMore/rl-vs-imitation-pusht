@@ -32,6 +32,7 @@ evidence. The plots draw these intervals; RL curves also show the spread across 
 | Env steps | environment steps the method collected for training (evaluation steps not counted) |
 | Train hours | wall-clock training time on the named hardware; evaluation time is excluded. RL: CPU (M3 Max, 2 torch threads per run). Imitation: the Colab/Kaggle GPU in `results/il_runs.csv` |
 | Hybrid compute | BC pretraining time + RL time; demos and env steps are both reported |
+| Cost | train hours x the hourly rate for the hardware class (`cpu`, `cuda`, `mps`) in `configs/cost_rates.yaml`; the team agrees the rates and records their source in `docs/decisions.md`. `TODO(rate)` until then |
 
 Wall-clock on different hardware isn't directly comparable, so the table names the hardware next
 to every number, and env steps / demos are the hardware-free measures.

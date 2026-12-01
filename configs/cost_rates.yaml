@@ -1,0 +1,9 @@
+# Cost of one wall-clock training hour, in USD, by hardware class (SP-5, #19).
+# The class is the part of the `device` column before ":" (cpu:Apple M3 Max -> cpu, cuda:Tesla T4 -> cuda).
+# The team agrees the rates and records them with their source in docs/decisions.md.
+# null = not agreed yet: scripts/plot_results.py prints TODO(rate) instead of a cost.
+currency: USD
+per_hour:
+  cpu: null
+  cuda: null
+  mps: null

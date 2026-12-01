@@ -6,7 +6,10 @@ Writes:
   plots/il_success_vs_demos.png     imitation: success vs number of demos
   plots/rl_success_vs_steps.png     RL and hybrids: success vs env steps, mean and spread over seeds
   plots/ucb_vs_even.png             bandit: validation score vs budget, and where UCB spent it
-  results/SUMMARY.md                best/final success, data needed, compute, per method
+  results/SUMMARY.md                best/final success, data needed, compute and cost, per method
+
+Cost = train hours x the hourly rate for the run's hardware class in configs/cost_rates.yaml
+(TODO(rate) until the team has agreed a rate; see docs/decisions.md).
 
 Numbers in the table come from each run's final checkpoint (picking the best checkpoint on the
 test seeds would be optimistic). "Best" is shown next to it for reference only.
@@ -23,11 +26,47 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
+import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pushtbench.results import REPO_ROOT, evals_dir, load_evals, results_dir, wilson_interval
 
 PLOTS = Path(os.environ.get("PUSHTBENCH_PLOTS", REPO_ROOT / "plots"))
+COST_RATES = REPO_ROOT / "configs" / "cost_rates.yaml"
+
+
+def load_rates(path: Path = COST_RATES) -> dict:
+    return yaml.safe_load(path.read_text())
+
+
+def hardware_class(device) -> str:
+    """`cpu:Apple M3 Max` -> `cpu`, `cuda:Tesla T4` -> `cuda`, `mps` -> `mps`."""
+    return "" if pd.isna(device) else str(device).split(":", 1)[0]
+
+
+def fmt_cost(hours: float, device, rates: dict) -> str:
+    if pd.isna(hours):
+        return "–"
+    rate = rates["per_hour"].get(hardware_class(device))
+    return "TODO(rate)" if rate is None else f"{hours * rate:.2f} {rates['currency']}"
+
+
+def compute_table(fin: pd.DataFrame, rates: dict) -> str:
+    """Train hours and cost per hardware class, summed over every run's final checkpoint."""
+    lines = [
+        "| Hardware | Runs | Train hours (all runs) | Rate / hour | Cost (all runs) |",
+        "|---|---|---|---|---|",
+    ]
+    for hw, g in fin.assign(_hw=fin["device"].map(hardware_class)).groupby("_hw", sort=True):
+        hours = g["train_hours"].sum()
+        rate = rates["per_hour"].get(hw)
+        rate_s = "TODO(rate)" if rate is None else f"{rate:.2f} {rates['currency']}"
+        lines.append(
+            f"| {hw or '–'} | {len(g)} | {hours:.2f} | {rate_s} | {fmt_cost(hours, g['device'].iloc[0], rates)} |"
+        )
+    return "\n".join(lines)
+
+
 NUM = [
     "seed",
     "n_demos",
@@ -234,13 +273,14 @@ def fmt_pct(mean, std=None):
     return f"{mean * 100:.0f}%" + (f" ± {std * 100:.0f}" if std is not None and not pd.isna(std) and std > 0 else "")
 
 
-def summary_table(df: pd.DataFrame, target: float) -> str:
+def summary_table(df: pd.DataFrame, target: float, rates: dict) -> str:
     fin = final_rows(df[~df["method"].isin(["ucb_arm", "even_arm"])])
     best = df.groupby("run_id")["success_rate"].max()
     lines = [
         f"| Method | Family | Obs | Runs | Demos | Final success (mean ± sd over runs) | Best checkpoint | "
-        f"Env steps | Env steps to {target:.0%} | Train hours / run | Hardware |",
-        "|---|---|---|---|---|---|---|---|---|---|---|",
+        f"Env steps | Env steps to {target:.0%} | Train hours / run | Train hours (all runs) | Hardware | "
+        f"Cost / run |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for (m, nd), g in fin.groupby(["method", "n_demos"], dropna=False, sort=False):
         fam = g["family"].iloc[0]
@@ -262,7 +302,9 @@ def summary_table(df: pd.DataFrame, target: float) -> str:
                     "–" if pd.isna(steps) or steps == 0 else f"{steps / 1e6:.2f} M",
                     "–" if fam not in ("rl", "hybrid") else ("not reached" if to_t is None else f"{to_t / 1e6:.2f} M"),
                     "–" if pd.isna(g["train_hours"].mean()) else f"{g['train_hours'].mean():.2f}",
+                    "–" if pd.isna(g["train_hours"].mean()) else f"{g['train_hours'].sum():.2f}",
                     str(g["device"].iloc[0]),
+                    fmt_cost(g["train_hours"].mean(), g["device"].iloc[0], rates),
                 ]
             )
             + " |"
@@ -284,7 +326,8 @@ def main() -> None:
     bandit = plot_ucb()
     if bandit is not None:
         made.append("ucb_vs_even.png")
-    table = summary_table(df, args.target)
+    rates = load_rates()
+    table = summary_table(df, args.target, rates)
     out = [
         "# Results summary",
         "",
@@ -292,6 +335,13 @@ def main() -> None:
         "Each run is scored at its final checkpoint with the shared 50-episode evaluation (seeds 1000-1049).",
         "",
         table,
+        "",
+        "## Compute",
+        "",
+        "Wall-clock training hours (evaluation excluded) of every run's final checkpoint, by hardware. "
+        "Cost uses the hourly rates in `configs/cost_rates.yaml`; their source is in `docs/decisions.md`.",
+        "",
+        compute_table(final_rows(df[~df["method"].isin(["ucb_arm", "even_arm"])]), rates),
         "",
     ]
     bandit_rows = df[df["method"].isin(["ucb", "even"])]
