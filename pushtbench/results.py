@@ -1,8 +1,10 @@
 """Results bookkeeping shared by every method: one CSV row per evaluation.
 
-`results/evals.csv` is the single source of truth for the plots and the summary table.
-Each row is one call of the shared evaluator (50 episodes, fixed seeds), tagged with the
-method, the data it used (demos) and the compute it used (env steps, wall-clock hours).
+`results/evals/<run_id>.csv` (one file per run, all its evaluations) is the single source of truth
+for the plots and the summary table. One file per run means two branches that each add results
+never touch the same file, so they merge without a conflict. Each row is one call of the shared
+evaluator (50 episodes, fixed seeds), tagged with the method, the data it used (demos) and the
+compute it used (env steps, wall-clock hours).
 """
 
 from __future__ import annotations
@@ -29,8 +31,27 @@ def outputs_dir() -> Path:
     return Path(os.environ.get("PUSHTBENCH_OUTPUTS", REPO_ROOT / "outputs"))
 
 
-def evals_csv() -> Path:
-    return results_dir() / "evals.csv"
+def evals_dir() -> Path:
+    return results_dir() / "evals"
+
+
+def eval_csv(run_id: str) -> Path:
+    """results/evals/<run_id>.csv: every evaluation of one run (docs/plan.md section 2.5)."""
+    return evals_dir() / f"{run_id or 'run'}.csv"
+
+
+def load_evals(**read_csv_kwargs):
+    """All eval rows from every run's file, as one DataFrame in timestamp order (empty if none).
+
+    Files written before a column was appended just have NaN in it (columns are append-only).
+    """
+    import pandas as pd
+
+    paths = sorted(evals_dir().glob("*.csv"))
+    if not paths:
+        return pd.DataFrame(columns=EVAL_COLUMNS)
+    df = pd.concat([pd.read_csv(p, **read_csv_kwargs) for p in paths], ignore_index=True)
+    return df.sort_values("timestamp", kind="stable", ignore_index=True)
 
 
 def rel(path) -> str:
@@ -113,7 +134,7 @@ def device_name(device: str) -> str:
 
 
 def append_eval_row(row: dict, path: Path | None = None) -> None:
-    path = path or evals_csv()
+    path = path or eval_csv(row.get("run_id", ""))
     path.parent.mkdir(parents=True, exist_ok=True)
     unknown = set(row) - set(EVAL_COLUMNS)
     if unknown:

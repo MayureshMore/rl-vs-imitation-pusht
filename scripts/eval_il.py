@@ -18,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pushtbench.evaluate import evaluate_and_log, summary_line
 from pushtbench.policies import LeRobotPolicy
-from pushtbench.results import REPO_ROOT, evals_csv, rel, results_dir
+from pushtbench.results import REPO_ROOT, load_evals, rel, results_dir
 
 
 def load_runs() -> dict[str, dict]:
@@ -37,11 +37,8 @@ def load_runs() -> dict[str, dict]:
 
 
 def already_scored() -> set[tuple[str, str]]:
-    path = evals_csv()
-    if not path.exists():
-        return set()
-    with path.open() as f:
-        return {(r["run_id"], r["train_steps"]) for r in csv.DictReader(f)}
+    df = load_evals(dtype=str)
+    return set(zip(df["run_id"], df["train_steps"], strict=True))
 
 
 def main() -> None:
@@ -51,7 +48,7 @@ def main() -> None:
     ap.add_argument("--last-only", action="store_true")
     ap.add_argument("--device", help="cuda | mps | cpu (default: best available)")
     ap.add_argument("--n-episodes", type=int, default=50)
-    ap.add_argument("--redo", action="store_true", help="re-score checkpoints already in evals.csv")
+    ap.add_argument("--redo", action="store_true", help="re-score checkpoints already in results/evals/")
     args = ap.parse_args()
 
     runs = load_runs()
