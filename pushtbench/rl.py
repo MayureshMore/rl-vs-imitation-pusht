@@ -124,6 +124,12 @@ class FreezeActor(BaseCallback):
     A BC-initialised actor paired with a random critic gets dragged towards whatever the random
     critic likes, which can undo the BC in the first few thousand updates. Freezing the actor
     until the critic has seen the BC policy's own data avoids that.
+
+    SAC's entropy coefficient is held at its starting value for the same steps. BC leaves the
+    actor with a narrow spread, below SAC's target entropy, and a frozen actor can't widen it, so
+    the automatic tuning kept raising the coefficient: 1.4 to 241 in the first 22k steps of the
+    first BC→SAC runs. The critic's loss blew up with it, and the actor lost the BC policy as soon
+    as it was unfrozen.
     """
 
     def __init__(self, params: list[torch.nn.Parameter], steps: int):
@@ -131,6 +137,7 @@ class FreezeActor(BaseCallback):
         self.params = params
         self.steps = steps
         self.frozen = False
+        self._log_ent_coef0 = None
 
     def _set(self, frozen: bool) -> None:
         for p in self.params:
@@ -140,11 +147,19 @@ class FreezeActor(BaseCallback):
     def _on_training_start(self) -> None:
         if self.steps > 0:
             self._set(True)
+            log_ent_coef = getattr(self.model, "log_ent_coef", None)  # SAC with ent_coef="auto"
+            if log_ent_coef is not None:
+                self._log_ent_coef0 = log_ent_coef.detach().clone()
 
     def _on_step(self) -> bool:
+        if self.frozen and self._log_ent_coef0 is not None:
+            with torch.no_grad():
+                self.model.log_ent_coef.copy_(self._log_ent_coef0)
         if self.frozen and self.num_timesteps >= self.steps:
             self._set(False)
-            print(f"  actor unfrozen at {self.num_timesteps:,} env steps", flush=True)
+            if self._log_ent_coef0 is not None:
+                self.model.ent_coef_optimizer.state.clear()  # drop Adam momentum from the frozen phase
+            print(f"  actor and entropy coefficient unfrozen at {self.num_timesteps:,} env steps", flush=True)
         return True
 
 
