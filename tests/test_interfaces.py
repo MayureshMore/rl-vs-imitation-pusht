@@ -26,7 +26,7 @@ from pushtbench.envs import (
 )
 from pushtbench.evaluate import TEST_SEED_START, VAL_SEED_START, detail_tag, evaluate_and_log, run_episodes
 from pushtbench.policies import BCPolicy, LeRobotPolicy, RandomPolicy, SB3Policy
-from pushtbench.results import EVAL_COLUMNS, REPO_ROOT
+from pushtbench.results import EVAL_COLUMNS, REPO_ROOT, append_eval_row, load_evals
 from pushtbench.run_ucb import UCB_COLUMNS
 from pushtbench.train_rl import default_run_id
 
@@ -230,6 +230,20 @@ def test_evals_csv_columns_are_append_only():
     assert len(set(EVAL_COLUMNS)) == len(EVAL_COLUMNS)
 
 
+def test_one_results_file_per_run(isolated_results):
+    """SP-7 (#26): each run appends only to results/evals/<run_id>.csv, so two branches that add
+    different runs never conflict; load_evals() reads them back as one table in time order."""
+    append_eval_row({"timestamp": "2026-01-02T00:00:00", "run_id": "sac_s0", "env_steps": 50000})
+    append_eval_row({"timestamp": "2026-01-01T00:00:00", "run_id": "bc_f0.10_s0", "train_steps": 20000})
+    append_eval_row({"timestamp": "2026-01-03T00:00:00", "run_id": "sac_s0", "env_steps": 100000})
+    res = Path(os.environ["PUSHTBENCH_RESULTS"])
+    assert sorted(p.name for p in (res / "evals").iterdir()) == ["bc_f0.10_s0.csv", "sac_s0.csv"]
+    df = load_evals(dtype=str)
+    assert list(df.columns) == EVAL_COLUMNS
+    assert list(df["run_id"]) == ["bc_f0.10_s0", "sac_s0", "sac_s0"]
+    assert list(df["env_steps"].fillna("")) == ["", "50000", "100000"]
+
+
 def test_il_runs_header():
     script = (REPO_ROOT / "scripts" / "train_il.sh").read_text()
     header = "timestamp,run_id,policy,dataset,demo_frac,n_demos,steps,batch_size,seed,device,session_hours,output_dir"
@@ -282,7 +296,8 @@ def test_train_rl_writes_checkpoints_and_rows(isolated_results):
     ]
     assert (out / "final.zip").is_file() and (out / "run.json").is_file()
     res = Path(os.environ["PUSHTBENCH_RESULTS"])
-    rows = list(csv.DictReader((res / "evals.csv").open()))
+    assert [p.name for p in (res / "evals").iterdir()] == ["sac_s0.csv"]
+    rows = list(csv.DictReader((res / "evals" / "sac_s0.csv").open()))
     assert [(r["run_id"], r["method"], r["family"], r["env_steps"]) for r in rows] == [
         ("sac_s0", "sac", "rl", s) for s in ("0", "150", "300")
     ]

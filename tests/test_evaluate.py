@@ -35,7 +35,7 @@ def test_wilson_interval():
 def test_evaluate_and_log_writes_one_row(isolated_results):
     meta = {"run_id": "t", "method": "random", "family": "baseline", "obs": "keypoints"}
     evaluate_and_log(RandomPolicy(), meta, n_episodes=2)
-    path = Path(os.environ["PUSHTBENCH_RESULTS"]) / "evals.csv"
+    path = Path(os.environ["PUSHTBENCH_RESULTS"]) / "evals" / "t.csv"
     rows = list(csv.DictReader(path.open()))
     assert len(rows) == 1 and rows[0]["method"] == "random" and rows[0]["n_episodes"] == "2"
     assert list(rows[0]) == EVAL_COLUMNS

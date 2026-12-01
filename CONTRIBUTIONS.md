@@ -45,6 +45,8 @@ over the evaluation and results code listed above under MM.
 
 - 2026-11-30: Results JSON files end with a newline, so committed results pass lint; `rel()`
   writes repo-relative paths with forward slashes on every OS.
+- 2026-11-30: Results files that merge cleanly: one `results/evals/<run_id>.csv` per run, read back
+  with `load_evals()`; interface section 2.5 and its test updated (SP-7, #26).
 - 2026-12-01: `eval_pretrained.sh` loads `lerobot/diffusion_pusht` directly (the Hub checkpoint
   was converted upstream, and re-migrating it dropped its normalization stats); `LeRobotPolicy`
   now refuses a checkpoint without stats (SP-10, #11).
