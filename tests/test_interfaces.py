@@ -227,6 +227,12 @@ FROZEN_EVAL_COLUMNS = [
 
 def test_evals_csv_columns_are_append_only():
     assert EVAL_COLUMNS[: len(FROZEN_EVAL_COLUMNS)] == FROZEN_EVAL_COLUMNS
+    assert EVAL_COLUMNS[len(FROZEN_EVAL_COLUMNS) :][:4] == [  # SP-2 provenance, #16
+        "config_path",
+        "dataset_repo",
+        "dataset_revision",
+        "wandb_run_id",
+    ]
     assert len(set(EVAL_COLUMNS)) == len(EVAL_COLUMNS)
 
 
@@ -302,6 +308,10 @@ def test_train_rl_writes_checkpoints_and_rows(isolated_results):
         ("sac_s0", "sac", "rl", s) for s in ("0", "150", "300")
     ]
     assert rows[-1]["checkpoint"].endswith("sac_s0/checkpoints/step_000000300.zip")
+    # provenance (SP-2): pure RL has a config but no dataset; W&B is disabled in tests
+    assert {(r["config_path"], r["dataset_repo"], r["dataset_revision"], r["wandb_run_id"]) for r in rows} == {
+        ("configs/rl/sac.yaml", "", "", "")
+    }
     assert sorted(p.name for p in (res / "eval_details").iterdir()) == [
         "sac_s0__0.json",
         "sac_s0__150.json",

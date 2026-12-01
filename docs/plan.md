@@ -85,7 +85,9 @@ Implementations: `SB3Policy` (MM's models), `LeRobotPolicy`, `BCPolicy` (ZP's mo
   `pushtbench.results.load_evals()`. Columns: `timestamp, run_id, method, family, seed, obs, n_demos, demo_frac, env_steps,
   train_steps, train_hours, device, n_episodes, success_rate, success_ci_low, success_ci_high,
   avg_sum_reward, avg_max_reward, avg_ep_len, eval_seed_start, checkpoint, git_commit, notes`.
-  To append (task SP-2): `config_path, dataset_repo, dataset_revision, wandb_run_id`.
+  Then the provenance columns (SP-2, #16): `config_path, dataset_repo, dataset_revision, wandb_run_id`
+  (`dataset_revision` = the dataset's commit SHA on the Hub; "" where a column doesn't apply). A run's
+  file written before a column was appended gets the new header on its next row, old rows padded.
 - `results/il_runs.csv` (written by ZP's `train_il.sh`, one row per training session): `timestamp,
   run_id, policy, dataset, demo_frac, n_demos, steps, batch_size, seed, device, session_hours, output_dir`.
 - `results/ucb_log.csv` (MM's `run_ucb.py`, one row per pull): `timestamp, mode, seed, pull, arm,

@@ -11,6 +11,7 @@ never counted as training.
 
 import argparse
 import csv
+import json
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -18,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pushtbench.evaluate import evaluate_and_log, summary_line
 from pushtbench.policies import LeRobotPolicy
-from pushtbench.results import REPO_ROOT, load_evals, rel, results_dir
+from pushtbench.results import REPO_ROOT, hf_dataset_revision, load_evals, rel, results_dir
 
 
 def load_runs() -> dict[str, dict]:
@@ -39,6 +40,26 @@ def load_runs() -> dict[str, dict]:
 def already_scored() -> set[tuple[str, str]]:
     df = load_evals(dtype=str)
     return set(zip(df["run_id"], df["train_steps"], strict=True))
+
+
+def provenance(train_config: Path) -> dict:
+    """Provenance columns from the checkpoint's train_config.json (written by lerobot-train).
+
+    lerobot-train stores the W&B run id it used in `wandb.run_id`. A null `dataset.revision`
+    means LeRobot loaded its codebase-version tag, resolved the same way LeRobotDataset does.
+    """
+    from lerobot.datasets.lerobot_dataset import CODEBASE_VERSION
+    from lerobot.datasets.utils import get_safe_version
+
+    cfg = json.loads(train_config.read_text())
+    repo = cfg["dataset"]["repo_id"]
+    rev = cfg["dataset"].get("revision") or get_safe_version(repo, CODEBASE_VERSION)
+    return {
+        "config_path": rel(train_config),
+        "dataset_repo": repo,
+        "dataset_revision": hf_dataset_revision(repo, rev),
+        "wandb_run_id": (cfg.get("wandb") or {}).get("run_id") or "",
+    }
 
 
 def main() -> None:
@@ -84,6 +105,7 @@ def main() -> None:
                 "device": run["device"],
                 "checkpoint": rel(ck / "pretrained_model"),
                 "notes": run["dataset"],
+                **provenance(ck / "pretrained_model" / "train_config.json"),
             }
             policy = LeRobotPolicy(ck / "pretrained_model", device=args.device)
             meta["obs"] = policy.obs
