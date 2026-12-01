@@ -65,11 +65,11 @@ echo "== $RUN_ID: $N_DEMOS demos from $DATASET, $STEPS steps, batch $BATCH_SIZE,
 # heartbeat as that session's row before it starts (accurate to about a minute).
 OPEN="$RES/.il_open/$RUN_ID"
 mkdir -p "$RES/.il_open"
-log_session() {   # <start epoch s> <end epoch s> <device>
+log_session() {   # <start epoch s> <end epoch s> <device>; the row is timestamped at the end
 HOURS=$($PY -c "print(round(($2 - $1) / 3600, 4))")
 DEV=$3
 [[ -f "$RES/il_runs.csv" ]] || echo "timestamp,run_id,policy,dataset,demo_frac,n_demos,steps,batch_size,seed,device,session_hours,output_dir" > "$RES/il_runs.csv"
-echo "$(date +%Y-%m-%dT%H:%M:%S),$RUN_ID,$POLICY,$DATASET,$FRAC_FMT,$N_DEMOS,$STEPS,$BATCH_SIZE,$SEED,$DEV,$HOURS,$OUT" >> "$RES/il_runs.csv"
+echo "$(date -d "@$2" +%Y-%m-%dT%H:%M:%S 2>/dev/null || date -r "$2" +%Y-%m-%dT%H:%M:%S),$RUN_ID,$POLICY,$DATASET,$FRAC_FMT,$N_DEMOS,$STEPS,$BATCH_SIZE,$SEED,$DEV,$HOURS,$OUT" >> "$RES/il_runs.csv"
 }
 if [[ -f "$OPEN" ]]; then
   read -r OLD_START OLD_END OLD_DEV < "$OPEN"
@@ -90,14 +90,16 @@ finish() {
 }
 trap finish EXIT   # also on a crash or Ctrl-C, so those hours count too
 
-# Resume from checkpoints/last, or from the newest numbered checkpoint if `last` (a symlink)
-# is missing, e.g. on a filesystem without symlinks.
+# Resume from checkpoints/last, or, if `last` (a symlink) is missing, e.g. on a filesystem without
+# symlinks, from the newest numbered checkpoint that finished saving: pushtbench.lerobot_train
+# writes a COMPLETE file into a checkpoint folder only after the whole save returns, so a folder
+# cut off mid-save is skipped. Step folders are zero-padded, so `sort` orders them by step.
 CKPT=""
 if [[ -f "$OUT/checkpoints/last/pretrained_model/train_config.json" ]]; then
   CKPT="$OUT/checkpoints/last"
-elif compgen -G "$OUT/checkpoints/[0-9]*/pretrained_model/train_config.json" > /dev/null; then
-  CKPT=$(ls -d "$OUT"/checkpoints/[0-9]*/ | sort | tail -n 1)
-  CKPT=${CKPT%/}
+elif compgen -G "$OUT/checkpoints/[0-9]*/COMPLETE" > /dev/null; then
+  CKPT=$(ls -d "$OUT"/checkpoints/[0-9]*/COMPLETE | sort | tail -n 1)
+  CKPT=${CKPT%/COMPLETE}
 fi
 if [[ -n "$CKPT" ]]; then
   echo "   resuming from $CKPT"
