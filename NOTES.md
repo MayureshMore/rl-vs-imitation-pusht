@@ -19,6 +19,37 @@ Newest entries at the top. Write problems down while they happen, not afterwards
 
 ## Log
 
+### 2026-12-01, UCB vs even split (driver: MM)
+- **What I did:** the reward-shaping bandit (MM-6, #7), 3 seeds per mode:
+  `scripts/run_seeds.sh ucb run_ucb --mode ucb --wandb offline` and the same with `even`, at commit
+  `7691ee7` (`main`), `configs/ucb.yaml` unchanged: 4 SAC arms (`env`, `env_success`, `reach`,
+  `reach_goal`), 1M env steps shared, 50k per pull (20 pulls), scored on 20 validation episodes
+  by average max reward, `c = 0.5`. Run IDs `ucb_s0..s2`, `even_s0..s2`; each arm's test row is
+  `<run_id>_<arm>`. Rows and `ucb_log.csv` outside the repo (`runs/ucb/results`).
+- **Timing:** 6 processes in parallel, 09:40 to about 11:48. Train hours over all arms 2.08 / 2.11
+  / 2.12 (UCB) and 2.00 / 2.07 / 2.00 (even); CPU time 2.12 / 2.15 / 2.16 and 2.07 / 2.13 / 2.07
+  CPU-hours. Load average 3.6 at the start, 7.6 five minutes in.
+- **Result** (test, 50 episodes; each method is its selected arm, charged the whole 1M budget):
+
+  | | seed 0 | seed 1 | seed 2 |
+  |---|---|---|---|
+  | UCB: selected arm | `reach_goal` | `reach` | `reach_goal` |
+  | UCB: success | 0/50 | 3/50 | 1/50 |
+  | UCB: avg max reward | 0.725 | 0.901 | 0.894 |
+  | even: selected arm | `reach_goal` | `reach` | `reach_goal` |
+  | even: success | 0/50 | 0/50 | 0/50 |
+  | even: avg max reward | 0.450 | 0.732 | 0.594 |
+  | plain SAC at 1M: avg max reward (success 0/50) | 0.666 | 0.832 | 0.835 |
+
+- **Finding: UCB finds the shaping arm and spends the budget there.** It gave 11, 14 and 14 of its
+  20 pulls to one arm, always a shaping one, and its best arm matched the even split's final
+  validation score after 65% of the budget (`scripts/plot_results.py`, `plots/ucb_vs_even.png`).
+- **Finding: the shaping arms learn faster than plain SAC.** In the even split, after 250k steps
+  each, the better shaping arm reaches 0.450 / 0.732 / 0.594 against 0.135 / 0.366 / 0.228 for the
+  `env` arm. UCB's chosen arms, after 550k-700k of their own steps, beat plain SAC at the same step
+  count and seed: 0.725 vs 0.520 (seed 0, 550k), 0.901 vs 0.747 (seed 1, 700k), 0.894 vs 0.829
+  (seed 2, 700k). Success still stays at 0-3/50: shaping gets SAC closer to the bar, not over it.
+
 ### 2026-12-01, PPO (driver: MM)
 - **What I did:** PPO, 3 seeds x 5M env steps (MM-4, #5):
   `PYTHON="/usr/bin/time -l <python>" scripts/run_seeds.sh ppo train_rl --algo ppo --wandb offline`
