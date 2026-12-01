@@ -57,6 +57,42 @@ Updated at the end of every session: done, next, blockers, who drove. Newest at 
 - Unchanged: ZP and SP review #21, #22 and #29; MM merges them in that order. GitHub now
   blocks #21 until it has an approval.
 
+## 2026-11-30 (driver: SP): onboarding, reviews, SP-7 and SP-2
+
+**Done**
+- Setup on SP's Mac with a uv venv (Python 3.10, same pins as `environment.yml`; no conda there):
+  `pytest -q` 53 passed, pre-commit installed.
+- Reviews: #22 approved (non-blocking: the CLI's `--env-steps 1e6` crashes `detail_tag` after the
+  row is written). ZP's PRs: #30 and #32 approved; #31 changes requested (the resume fallback can
+  pick a half-written checkpoint; LeRobot writes `training_state/` last); #33 commented (rows are
+  from a dirty tree, `8b38f55-dirty`; rerun after SP-7/SP-2).
+- #34: `write_json` ends files with a newline (the lint failure on #32/#33) and `rel()` writes
+  forward slashes on every OS.
+- #35 (SP-7, #26): one `results/evals/<run_id>.csv` per run, read with `load_evals()`. Shown on
+  throwaway branches: the old shared `evals.csv` conflicts on merge and rebase, the new layout
+  doesn't.
+- #36 (SP-2, #16, stacked on #35): provenance columns `config_path, dataset_repo,
+  dataset_revision, wandb_run_id`, filled by all five callers; old files get the new header.
+
+**Next**
+- MM: review #34, #35, #36. ZP: re-approve #29 (its approval was dismissed by the retarget).
+- SP: after #29 merges, the SP-1 protocol sign-off in decisions.md (`sp/docs/eval-signoff`).
+  Then SP-3 (W&B run names) and the SP-4 random floor, once #35/#36 are in `main`.
+- ZP: rebase #30 onto `main`; fix #31; rerun #33's BC rows from a clean tree after #35/#36.
+- MM: rebase `mm/exp/sac-seeds` onto #35/#36 before opening its PR, so its rows use the new
+  layout and columns.
+
+**Blockers**
+- SP-1 sign-off waits on #29 (both edit `docs/decisions.md`).
+- SP-4 cross-check waits on ZP-3 (#11).
+
+**Notes for the next driver**
+- For `lerobot/pusht` (images), the Hub's `main` differs from tag `v3.0`, which LeRobot trains on;
+  `lerobot/pusht_keypoints` has both at `ace8c161a6`. Relevant to ZP-5.
+- SP follow-ups from reading the evaluator: validate `meta` keys before the 50 episodes run;
+  `LeRobotPolicy.act` doesn't clip to [0, 512] (check during SP-4); CUDA isn't fully
+  deterministic, so Diffusion reruns on a GPU may differ slightly.
+
 ## 2026-11-29, third session (driver: MM): plan v2
 
 **Done**
