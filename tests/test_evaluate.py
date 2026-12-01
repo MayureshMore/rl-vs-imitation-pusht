@@ -9,6 +9,9 @@ from pushtbench.policies import RandomPolicy
 from pushtbench.results import EVAL_COLUMNS, REPO_ROOT, append_eval_row, rel, wilson_interval, write_json
 
 
+from pushtbench.results import EVAL_COLUMNS, append_eval_row, device_name, wilson_interval
+
+
 def test_same_seeds_same_results():
     a = run_episodes(RandomPolicy(seed=0), n_episodes=3)
     b = run_episodes(RandomPolicy(seed=0), n_episodes=3)
@@ -83,3 +86,8 @@ def test_checkpoint_without_norm_stats_is_refused():
     check_norm_stats(SimpleNamespace(steps=[with_stats, identity]))
     with pytest.raises(ValueError, match="no normalization stats"):
         check_norm_stats(SimpleNamespace(steps=[without]), path="x")
+
+
+def test_cpu_device_names_the_chip():
+    name = device_name("cpu")
+    assert name.startswith("cpu:") and name not in ("cpu:", "cpu:arm", "cpu:arm64", "cpu:x86_64")

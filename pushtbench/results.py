@@ -108,8 +108,26 @@ def device_name(device: str) -> str:
         except Exception:
             return device
     if device == "cpu":
-        return f"cpu:{platform.processor() or platform.machine()}"
+        return f"cpu:{cpu_model()}"
     return device
+
+
+def cpu_model() -> str:
+    """The CPU's marketing name, e.g. `Apple M3 Max`. `platform.processor()` alone gives just `arm`
+    on Apple Silicon, which doesn't say which machine a train-hours number came from."""
+    try:
+        if platform.system() == "Darwin":
+            out = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True)
+            if out.stdout.strip():
+                return out.stdout.strip()
+        if platform.system() == "Linux":
+            with open("/proc/cpuinfo") as f:
+                for line in f:
+                    if line.startswith("model name"):
+                        return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return platform.processor() or platform.machine()
 
 
 def append_eval_row(row: dict, path: Path | None = None) -> None:
