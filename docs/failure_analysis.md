@@ -13,13 +13,58 @@ numbers.
 | macOS warnings about two SDL2 copies, which "may cause … mysterious crashes" | `opencv-python` (from gym-pusht) and `opencv-python-headless` (from LeRobot) both install `cv2` | keep only the headless build |
 | The pretrained Diffusion Policy wouldn't load in LeRobot 0.4 | checkpoint predates the processor pipeline files | migrate once (`scripts/eval_pretrained.sh`) |
 
+## Failures seen in the training runs
+
+### SAC holds the T under the success bar (MM, MM-3 #4): not fixed yet
+
+- **Symptom.** SAC, 3 seeds x 1M env steps (`sac_s0`, `sac_s1`, `sac_s2`, commit `8b38f55`,
+  `configs/rl/sac.yaml`): 0/50 success for every seed at 1M (95% CI 0-7%), and no checkpoint
+  above 1/50. Average max reward at 1M is 0.67 / 0.83 / 0.83, i.e. the best coverage in an episode
+  is about 64-79%. The agent gets to its best coverage early and holds it: the mean reward per step
+  is 0.95 of the episode's max, and episodes run the full 300 steps. Plot: `plots/sac_hover.png`
+  (`scripts/plot_hover.py`).
+- **First guess at the cause: the incentive.** The env pays up to 1 per step and ends the episode
+  on success. With gamma = 0.99, holding about 80% coverage is worth about 80; finishing is worth
+  about 1.
+- **Fix tried: `env_success`.** Adds a success bonus of 1/(1-gamma) = 100. Same config, seeds and
+  1M budget (`sac_env_success_s0..s2`, commit `48cf88e`). Plot: `plots/sac_env_success_hover.png`.
+- **Before/after at 1M** (`python scripts/compare_shaping.py`):
+
+  | seed | SAC success | `env_success` success | SAC avg max reward | `env_success` avg max reward | first training success (SAC / `env_success`) | first checkpoint that differs |
+  |---|---|---|---|---|---|---|
+  | 0 | 0/50 (0-7%) | 0/50 (0-7%) | 0.67 | 0.67 | never / never | none of 21 |
+  | 1 | 0/50 (0-7%) | 0/50 (0-7%) | 0.83 | 0.86 | 629,744 / 629,744 | 650,000 |
+  | 2 | 0/50 (0-7%) | 3/50 (2-16%) | 0.83 | 0.88 | 660,957 / 660,957 | 700,000 |
+  | mean | 0.0% | 2.0% | 0.78 | 0.80 | | |
+
+- **What it showed.** The bonus barely helped: mean success went from 0% to 2%, and seed 2's 3/50
+  overlaps 0/50 within the intervals. The runs show why. The bonus is paid only on a success, and
+  SAC rarely succeeds during training:
+  - Seed 0 never succeeded in 1M training steps, so it never saw the bonus. All 21 of its
+    evaluations match plain SAC's to float rounding: per episode, max rewards differ by at most
+    6e-16 and summed rewards by at most 2e-12.
+  - Seeds 1 and 2 first succeeded at the same training step as plain SAC, because the two runs
+    are identical until then. Their evaluations differ from the next checkpoint on.
+  - At most 3% (seed 1) and 8% (seed 2) of the last 100 training episodes succeeded
+    (SB3's `rollout/success_rate`).
+- **Cause, revised.** At 1M steps the incentive is not the bottleneck; reaching the bar during
+  training is. SAC gets to 80-90% of the bar and rarely past it, so a change that only acts on a
+  success has almost nothing to learn from. With the bonus, seeds 1 and 2 do get closer (median max
+  reward 0.88; 17 and 15 of 50 episodes above 0.9, against 9 and 8 for plain SAC), but only 3 of
+  150 test episodes cross the bar.
+- **Next fixes to try** (both already planned): demos in every SAC batch (MM-5, #6), which puts
+  successful transitions in front of the agent from the start, and the reach/goal shaping arms
+  (MM-6, #7), which pay for progress before the bar. One gap to close first: the demo buffer takes
+  its rewards from the dataset's `next.reward` (`pushtbench/demos.py`), so it gets no shaping terms.
+  With `--demo-buffer --shaping env_success`, only the agent's own successes would carry the bonus.
+
 ## Watch list for the training runs
 
 Things the setup makes likely. Check each one; keep the ones that happen.
 
 | Watch for | Why it might happen | How to spot it | Fix to try |
 |---|---|---|---|
-| RL hovers near the goal and never crosses 95% | The env pays up to 1 per step and ends the episode on success. With gamma = 0.99, hovering at 94% is worth ~94 forever, finishing is worth 1. Finishing is *penalised* | `avg_max_reward` near 0.9-1.0 while success stays low; long episodes | the `env_success` variant: a terminal bonus of 1/(1-gamma) |
+| RL hovers near the goal and never crosses 95% (**seen in SAC**, see above; `env_success` alone did not fix it) | The env pays up to 1 per step and ends the episode on success. With gamma = 0.99, hovering at 94% is worth ~94 forever, finishing is worth 1. Finishing is *penalised* | `avg_max_reward` near 0.9-1.0 while success stays low; long episodes | the `env_success` variant: a terminal bonus of 1/(1-gamma) |
 | Seeds that never learn | the reward is 0 until the T overlaps the goal; random pushing rarely gets it there | flat 0 success and `avg_max_reward` for one seed while others rise | report it (that's why there are 3 seeds); shaping arms |
 | Reward hacking under shaping | the reach term pays for being near the T, not for pushing it | shaped return rises, env success doesn't; GIF shows the agent hugging the T | lower `reach_weight`; the bandit should drop that arm |
 | BC-initialised SAC forgets the demos | a random critic drags the actor off the BC policy in the first updates | success at step 0 (BC alone) higher than after 50k steps | `critic_warmup_steps` (actor frozen); raise it if needed |
@@ -39,8 +84,10 @@ Things the setup makes likely. Check each one; keep the ones that happen.
 - Why:
 
 ### SAC
-- Most common failure:
-- Why:
+- Most common failure: pushes the T to about 64-84% coverage early in the episode and holds it
+  there; 0/50 at 1M for all 3 seeds, 3/150 test episodes with the success bonus.
+- Why: it rarely reaches the bar during training, so neither the env reward nor the success bonus
+  teaches it the last few percent (entry above). GIF: TODO(measure), `scripts/make_gifs.py`.
 
 ### PPO
 - Most common failure:

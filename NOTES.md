@@ -19,6 +19,35 @@ Newest entries at the top. Write problems down while they happen, not afterwards
 
 ## Log
 
+### 2026-11-30, `env_success` (driver: MM)
+- **What I did:** SAC with the `env_success` success bonus, 3 seeds x 1M env steps:
+  `PYTHON="/usr/bin/time -l <python>" scripts/run_seeds.sh sac_env_success train_rl --algo sac --shaping env_success --wandb offline`
+  at commit `48cf88e`, `configs/rl/sac.yaml` unchanged, run IDs `sac_env_success_s0..s2`. Rows and
+  per-episode files sit next to the SAC ones, outside the repo, until SP-7 and SP-2 land. W&B
+  offline, not synced.
+- **Timing:** started 13:34, all three done at 16:01. 2.41 / 2.35 / 2.41 train hours (wall-clock,
+  evaluation excluded); whole process 2.45 / 2.40 / 2.46 h. Load average 2.66 at the start; load
+  during the run was not sampled.
+- **CPU time** (`/usr/bin/time -l`, end of `outputs/logs/sac_env_success_s*.log`, whole process
+  including the 21 evaluations): 2.38 / 2.31 / 2.38 CPU-hours (user + sys), 7.07 for the three
+  seeds. Each process averaged 0.97 of a core: about one core per seed, despite 2 torch threads.
+  2.01 of the 7.07 hours are sys time; not looked into. Plain SAC's CPU-hours stay TODO(measure): the code
+  path is the same, but those runs weren't timed this way.
+- **Result:** at 1M, 0/50, 0/50 and 3/50 (95% CI 2-16%); mean 2% against plain SAC's 0%. Average
+  max reward 0.67 / 0.86 / 0.88 against 0.67 / 0.83 / 0.83.
+- **Finding: the success bonus barely helps, because SAC rarely succeeds in training.**
+  `scripts/compare_shaping.py` checks each seed against plain SAC. Seed 0 never succeeded in
+  training, so it never saw the bonus, and its 21 evaluations match plain SAC to float rounding.
+  Seeds 1 and 2 first succeeded at the same steps as plain SAC (629,744 and 660,957) and only
+  differ from the next checkpoint on. So at 1M the bottleneck is reaching the bar during training,
+  not the incentive once there. Full entry with before/after numbers: `docs/failure_analysis.md`.
+  ![env_success hover check](plots/sac_env_success_hover.png)
+- **Found on the way:** the demo buffer's rewards come from the dataset (`next.reward`), so
+  `--demo-buffer` gets no shaping terms. Fix before MM-5 combines demos with `env_success`.
+- **D1:** the revisit condition in D1 is met: `env_success` stays near 0% while average max reward
+  is still rising for seeds 1 and 2 (0.80 to 0.86 and 0.80 to 0.88 over the last 300k steps).
+  Decision on the budget: TODO (MM).
+
 ### 2026-11-30 (driver: MM)
 - **What I did:** SAC, 3 seeds x 1M env steps (MM-2, #3):
   `scripts/run_seeds.sh sac train_rl --algo sac --wandb offline` at commit `8b38f55`,

@@ -28,6 +28,9 @@ BC/demo-buffer hybrids, UCB reward-shaping bandit). Owns scope, `docs/decisions.
 - 2026-11-30, MM-2 (#3) and MM-3 (#4): ran SAC with 3 seeds to 1M steps, measured the timing and
   set D1. Found that SAC hovers under the success bar, using `scripts/plot_hover.py` (a plot in
   the evaluation workstream's `plots/`).
+- 2026-11-30, MM-3 (#4): tested the success-bonus fix (`env_success`, 3 seeds x 1M) and showed why
+  it barely helps: SAC rarely succeeds in training, so the bonus rarely applies
+  (`scripts/compare_shaping.py`, `docs/failure_analysis.md`).
 - 2026-12-01, prep for MM-5 (#6): the demo buffer can run with the success bonus
   (`--demo-buffer --shaping env_success`); found that the demo buffer holds no successful
   transitions.

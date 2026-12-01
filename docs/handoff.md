@@ -33,6 +33,23 @@ Updated at the end of every session: done, next, blockers, who drove. Newest at 
 - `lerobot/pusht` (images): the Hub's `main` differs from tag `v3.0`, which LeRobot trains on.
 - A local `outputs/pretrained/diffusion_pusht` migrated after 2026-11-30 has no stats; delete it.
 
+## 2026-11-30, third session (driver: MM): success bonus tested, barely helps
+
+**Done**
+- `env_success`, 3 seeds x 1M: 0/50, 0/50, 3/50 at 1M (plain SAC 0/50 x 3). The bonus can't act
+  until SAC succeeds in training, which it rarely does. Failure/fix entry with before/after
+  numbers in `docs/failure_analysis.md`; `scripts/compare_shaping.py` makes the table.
+- CPU time measured for `env_success`: 7.07 CPU-hours for the 3 seeds (NOTES.md).
+
+**Next**
+- MM: decide the D1 revisit. Its condition is met (near 0% with reward still rising at 1M).
+- MM: before MM-5, give demo-buffer transitions the shaping terms (now raw `next.reward`).
+- MM: `wandb login`, then `wandb sync outputs/sac*_s*/wandb/offline-run-*` in the run's checkout.
+- SP-7 and SP-2 before any RL rows go into `results/`.
+
+**Blockers**
+- Unchanged: #21, #22 and #29 wait on reviews from ZP and SP.
+
 ## 2026-11-30, second session (driver: MM): SAC seeds done, hover confirmed
 
 **Done**
