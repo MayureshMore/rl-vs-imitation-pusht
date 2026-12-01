@@ -19,6 +19,35 @@ Newest entries at the top. Write problems down while they happen, not afterwards
 
 ## Log
 
+### 2026-12-01, PPO (driver: MM)
+- **What I did:** PPO, 3 seeds x 5M env steps (MM-4, #5):
+  `PYTHON="/usr/bin/time -l <python>" scripts/run_seeds.sh ppo train_rl --algo ppo --wandb offline`
+  at commit `7691ee7` (`main`), `configs/rl/ppo.yaml` unchanged (8 envs, eval every 250k), run
+  IDs `ppo_s0..s2`. Rows outside the repo (`runs/ppo/results`) until SP-7 and SP-2 land. W&B
+  offline.
+- **Timing:** 08:24 to about 09:00. 0.54 / 0.56 / 0.54 train hours; whole process 0.58 / 0.60 /
+  0.58 h. CPU time (user + sys, `/usr/bin/time -l`): 0.61 / 0.62 / 0.60 CPU-hours, about one core
+  per seed. Load average 2.68 at the start, 4.4-6.8 when sampled during the run (a short smoke test
+  and test runs shared the machine).
+- **Result:** 0/50 at every checkpoint for all three seeds. Average max reward at 5M is 0.058 /
+  0.093 / 0.061, where the untrained policy starts at 0.060; the best checkpoint reaches 0.133.
+- **Finding: PPO stops exploring before it finds the reward.** At 5M, 22-24 of the 50 test episodes
+  never score any reward (the untrained policy: 24), and the median episode max reward is
+  0.000-0.003, so the reward is almost always 0.
+  The policy's action spread (`train/std`) falls from 0.60 to 0.04 / 0.10 / 0.05 over the run
+  (`ent_coef` is 0). Plot: `plots/ppo_exploration.png` (`scripts/plot_exploration.py`).
+- **Fix tried: `reach_goal` shaping** (potential terms for the agent nearing the T and the T nearing
+  the goal, plus the success bonus), same commit, config and seeds, run IDs
+  `ppo_reach_goal_s0..s2`, 09:01 to about 09:41. 0.62 train hours each; 0.68 CPU-hours each. No
+  change: 0/50 everywhere, average max reward 0.063 / 0.056 / 0.060 at 5M, and the spread falls
+  further, to 0.02. Failure entry in `docs/failure_analysis.md`.
+- **Checked on the way:** for `ppo_reach_goal_s0`'s final model on test seeds 1000-1009, the shared
+  evaluator and the training env give the same returns (17.9 both), so evaluation isn't the
+  problem. The training curve's `rollout/ep_rew_mean` (24 to 41) is the shaped return: SB3's
+  `make_vec_env` adds a second Monitor outside the shaping wrapper. Fixed in #44.
+- **Next:** no more PPO runs for now. PPO is fourth in the cut order; D3 decides. Ideas if it stays:
+  an entropy bonus, or BC initialisation (`--algo ppo --bc-init` exists).
+
 ### 2026-12-01 (driver: MM)
 - **Finding: the demo buffer holds no successful transitions.** In `lerobot/pusht_keypoints`,
   `next.success` is false for every frame, and the largest `next.reward` is 0.949 (about 90%

@@ -31,6 +31,9 @@ BC/demo-buffer hybrids, UCB reward-shaping bandit). Owns scope, `docs/decisions.
 - 2026-11-30, MM-3 (#4): tested the success-bonus fix (`env_success`, 3 seeds x 1M) and showed why
   it barely helps: SAC rarely succeeds in training, so the bonus rarely applies
   (`scripts/compare_shaping.py`, `docs/failure_analysis.md`).
+- 2026-12-01, MM-4 (#5): ran PPO with 3 seeds to 5M steps and with `reach_goal` shaping; found
+  that PPO's exploration collapses before it finds the reward (`scripts/plot_exploration.py`,
+  `docs/failure_analysis.md`).
 - 2026-12-01, prep for MM-5 (#6): the demo buffer can run with the success bonus
   (`--demo-buffer --shaping env_success`); found that the demo buffer holds no successful
   transitions.
