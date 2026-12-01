@@ -40,6 +40,9 @@ Updated at the end of every session: done, next, blockers, who drove. Newest at 
   #12, #24) and the imitation write-up (SP-9); ZP owns BC (3 seeds), Diffusion on images and ACT,
   and the GIFs (ZP-6, ZP-5, ZP-8). CLAUDE.md section 12, CODEOWNERS, CONTRIBUTIONS.md owners,
   PLAN.md and the README owner table match. Decision in docs/decisions.md.
+- Guides for SP and ZP in `docs/onboarding/` (plan-v3-shradha.md, plan-v3-zeel.md): where things
+  stand on 2026-12-01 and each person's plan from today. A snapshot; docs/plan.md stays the plan of
+  record.
 - Issues rewritten to match v3: #11, #12 and #24 reassigned to SP (SP-10, SP-11, SP-12); #25
   (ZP-8), #28 (SP-9), #20 (SP-6) and #14 (ZP-6) rescoped; "Blocked by" updated on #6, #8, #13 and
   #18.
