@@ -10,7 +10,7 @@ import yaml
 from stable_baselines3 import PPO, SAC
 from stable_baselines3.common.buffers import ReplayBuffer
 from stable_baselines3.common.callbacks import BaseCallback
-from stable_baselines3.common.env_util import make_vec_env
+from stable_baselines3.common.vec_env import DummyVecEnv
 
 from .envs import make_rl_env
 from .evaluate import evaluate_and_log, summary_line
@@ -29,8 +29,26 @@ def load_config(path: str | Path) -> dict:
 
 
 def make_vec(cfg: dict, shaping: str, seed: int):
+    """`n_envs` keypoint envs in a DummyVecEnv, seeded exactly as SB3's `make_vec_env` seeds them.
+
+    Built by hand because `make_vec_env` always adds a second Monitor outside every wrapper. That
+    outer Monitor saw the shaped reward, so `rollout/ep_rew_mean` logged the shaped return for
+    shaped runs. `make_rl_env`'s own Monitor sits inside the shaping wrapper and logs the env's
+    return. Training is unchanged: Monitors don't touch actions, observations or random numbers.
+    """
     gamma = cfg["hyperparams"].get("gamma", 0.99)
-    return make_vec_env(lambda: make_rl_env(shaping=shaping, gamma=gamma), n_envs=cfg.get("n_envs", 1), seed=seed)
+
+    def make(rank: int):
+        def init():
+            env = make_rl_env(shaping=shaping, gamma=gamma)
+            env.action_space.seed(seed + rank)
+            return env
+
+        return init
+
+    vec = DummyVecEnv([make(rank) for rank in range(cfg.get("n_envs", 1))])
+    vec.seed(seed)
+    return vec
 
 
 def build_model(cfg: dict, env, seed: int, tb_dir: str | None = None, **overrides):
