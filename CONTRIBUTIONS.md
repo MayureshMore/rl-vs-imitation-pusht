@@ -39,6 +39,9 @@ BC/demo-buffer hybrids, UCB reward-shaping bandit). Owns scope, `docs/decisions.
   transitions.
 - 2026-12-01, MM-6 (#7): ran UCB vs an even split over 4 reward-shaping arms, 3 seeds each;
   UCB found a shaping arm and matched the even split's final score at 65% of the budget.
+- 2026-12-01, MM-5 (#6): ran the two hybrids, 3 seeds each; found that demos in every batch
+  speed SAC up and that BC→SAC loses the BC policy (entropy blowup during the warmup, then
+  drift), and checked three fixes (`docs/failure_analysis.md`).
 
 ## Zeel Patel (ZP): imitation workstream
 

@@ -2,7 +2,7 @@
 
 Updated at the end of every session: done, next, blockers, who drove. Newest at the top.
 
-## 2026-12-01 (driver: MM): SAC, PPO and UCB up for review, hybrids running
+## 2026-12-01 (driver: MM): SAC, PPO, UCB and the hybrids up for review
 
 **Done**
 - Tags `runs/sac` (`8b38f55`) and `runs/sac-env-success` (`48cf88e`) keep the commits the SAC rows
@@ -16,14 +16,19 @@ Updated at the end of every session: done, next, blockers, who drove. Newest at 
 - UCB and even split, 3 seeds each (MM-6, #7), 09:40-11:48 at `7691ee7`: UCB found a shaping arm
   in every seed (11-14 of 20 pulls) and reached 0.725 / 0.901 / 0.894 average max reward against
   0.450 / 0.732 / 0.594 for the even split; success at most 3/50. Rows in `runs/ucb/results`.
-- Hybrids, 3 seeds each (MM-5, #6): BC→SAC and SAC with demos in every batch, started 11:49 at
-  `7691ee7`; rows in `runs/hybrid/results`.
+- Hybrids, 3 seeds each (MM-5, #6), 11:49-14:20 at `7691ee7`: demos in every batch beat plain SAC
+  at every step count (0.876 vs 0.778 average max reward at 1M) but stay at 0-2/50; BC→SAC drops
+  the BC policy and ends at 0.05. Failure entry; #47 holds the entropy weight during the warmup.
+  Rows in `runs/hybrid/results`.
+- Fixes on `main`-based PRs: #43 (demo buffer with the success bonus), #44 (training logs the env
+  return), #47 (entropy weight held during the BC→SAC warmup).
 
 **Next**
 - MM: after #35 and #36 merge, add the SAC and `env_success` rows in the new format and switch
   `scripts/compare_shaping.py` and `scripts/plot_hover.py` to `load_evals()`.
 - MM: `wandb login`, then `wandb sync` the offline runs for the W&B links.
-- MM: when the hybrids finish, their NOTES entry and PR; then the RL write-up (MM-8, #23).
+- MM: once #35 and #36 merge, add all RL rows (SAC, `env_success`, PPO, UCB, hybrids) in the
+  final format; then the RL write-up (MM-8, #23).
 
 **Blockers**
 - This PR is stacked on #29, which waits on one re-approval.
