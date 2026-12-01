@@ -25,6 +25,9 @@ BC/demo-buffer hybrids, UCB reward-shaping bandit). Owns scope, `docs/decisions.
 - 2026-11-29, MM-1 (#2): interface tests for all three workstreams (`tests/test_interfaces.py`),
   the RL run-ID helper, and a fix in the evaluation workstream's per-episode file names (step-0
   RL evaluations were saved as `final`).
+- 2026-12-01, prep for MM-5 (#6): the demo buffer can run with the success bonus
+  (`--demo-buffer --shaping env_success`); found that the demo buffer holds no successful
+  transitions.
 
 ## Zeel Patel (ZP): imitation workstream
 
