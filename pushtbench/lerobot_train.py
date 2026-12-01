@@ -10,21 +10,35 @@ with `IndexError: Invalid key: 15714 is out of bounds for size 2436`.
 The fix: translate the sampler's indices through the dataset's own `_absolute_to_relative_idx`
 map, which LeRobot already builds for exactly this purpose but doesn't apply here. Nothing else in
 the training loop changes, and with all episodes the map is None and the sampler is untouched.
+
+Also: after a checkpoint is fully saved, a `COMPLETE` file is written into its folder.
+`save_checkpoint` writes `pretrained_model/` first and `training_state/` last, so a Colab
+disconnect during a save leaves a half-written folder. `scripts/train_il.sh` resumes only from
+folders with the marker when `checkpoints/last` is missing.
 """
 
 from __future__ import annotations
+
+from pathlib import Path
 
 import lerobot.scripts.lerobot_train as lt
 from lerobot.datasets.sampler import EpisodeAwareSampler
 
 _LATEST = {}
 _make_dataset = lt.make_dataset
+_save_checkpoint = lt.save_checkpoint
+COMPLETE_MARKER = "COMPLETE"
 
 
 def _make_dataset_and_remember(cfg):
     ds = _make_dataset(cfg)
     _LATEST["dataset"] = ds
     return ds
+
+
+def _save_checkpoint_and_mark(checkpoint_dir, *args, **kwargs):
+    _save_checkpoint(checkpoint_dir, *args, **kwargs)
+    (Path(checkpoint_dir) / COMPLETE_MARKER).touch()
 
 
 class SubsetAwareSampler(EpisodeAwareSampler):
@@ -38,6 +52,7 @@ class SubsetAwareSampler(EpisodeAwareSampler):
 def patch() -> None:
     lt.make_dataset = _make_dataset_and_remember
     lt.EpisodeAwareSampler = SubsetAwareSampler
+    lt.save_checkpoint = _save_checkpoint_and_mark
 
 
 def main() -> None:
