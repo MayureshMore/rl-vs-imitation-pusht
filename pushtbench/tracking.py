@@ -2,13 +2,29 @@
 
 Mode comes from --wandb, else $WANDB_MODE, else "online". Use "offline" on a laptop without
 a login and `wandb sync outputs/<run>/wandb/offline-run-*` later; "disabled" for smoke tests.
+
+Run names follow the team rule `<initials>-<experiment>-s<seed>` (CLAUDE.md section 5), with the
+initials from $PUSHTBENCH_INITIALS (put it in your .env). The W&B run *id* stays the run ID, so a
+resumed run keeps logging to the same W&B run.
 """
 
 from __future__ import annotations
 
 import os
+import re
 
 WANDB_PROJECT = os.environ.get("WANDB_PROJECT", "rl-vs-imitation-pusht")
+
+
+def wandb_run_name(run_id: str, initials: str | None = None) -> str:
+    """`sac_s0` -> `mm-sac-s0`, `diffusion_keypoints_f0.25_s1` -> `zp-diffusion_keypoints_f0.25-s1`."""
+    initials = (initials or os.environ.get("PUSHTBENCH_INITIALS", "")).strip().lower()
+    if not initials:
+        raise ValueError(
+            "set PUSHTBENCH_INITIALS (mm, zp or sp) so W&B run names follow <initials>-<experiment>-s<seed>"
+        )
+    experiment_and_seed = re.sub(r"_s(\d+)$", r"-s\1", run_id)
+    return f"{initials}-{experiment_and_seed}"
 
 
 def init_wandb(
@@ -27,7 +43,7 @@ def init_wandb(
     return wandb.init(
         project=WANDB_PROJECT,
         entity=os.environ.get("WANDB_ENTITY") or None,
-        name=run_id,
+        name=wandb_run_name(run_id),
         id=run_id,
         resume="allow",
         group=group,

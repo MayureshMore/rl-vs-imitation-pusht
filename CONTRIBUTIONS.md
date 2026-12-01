@@ -45,6 +45,8 @@ over the evaluation and results code listed above under MM.
 
 - 2026-11-30: Results JSON files end with a newline, so committed results pass lint; `rel()`
   writes repo-relative paths with forward slashes on every OS.
+- 2026-11-30: W&B run names `<initials>-<experiment>-s<seed>` in `tracking.py` and `train_il.sh`
+  (initials from `PUSHTBENCH_INITIALS`); one W&B row per person in the README (SP-3, #17).
 - 2026-12-01: `eval_pretrained.sh` loads `lerobot/diffusion_pusht` directly (the Hub checkpoint
   was converted upstream, and re-migrating it dropped its normalization stats); `LeRobotPolicy`
   now refuses a checkpoint without stats (SP-10, #11).
