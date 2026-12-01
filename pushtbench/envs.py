@@ -146,6 +146,21 @@ SHAPING_VARIANTS: dict[str, dict] = {
 }
 
 
+def demo_rewards(rewards: np.ndarray, dones: np.ndarray, shaping: str = "env", gamma: float = 0.99) -> np.ndarray:
+    """Rewards for recorded demo transitions under a shaping variant, as `RewardShaping` would pay them.
+
+    Demo rewards come from the dataset (`next.reward`, equal to the env's reward), so a variant's
+    extra terms have to be added here. The success bonus goes on transitions marked done (success).
+    The potential-based terms need the simulator state, so variants with them are refused.
+    """
+    spec = SHAPING_VARIANTS[shaping]
+    if spec.get("reach_weight") or spec.get("goal_weight"):
+        raise ValueError(f"shaping {shaping!r} has potential terms, which demo transitions can't get")
+    bonus = spec.get("success_bonus", 0.0)
+    bonus = 1.0 / (1.0 - gamma) if bonus == "auto" else float(bonus)
+    return (np.asarray(rewards, np.float32) + np.float32(bonus) * np.asarray(dones, bool)).astype(np.float32)
+
+
 class RewardShaping(gym.Wrapper):
     """Adds potential-based shaping F = gamma * phi(s') - phi(s) (Ng et al., 1999) and an
     optional success bonus. The env's own reward is kept in ``info["env_reward"]``, and

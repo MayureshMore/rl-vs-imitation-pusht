@@ -27,7 +27,7 @@ import torch
 from stable_baselines3.common.callbacks import CallbackList
 
 from .demos import episodes_for_frac, load_bc_pairs, load_demo_transitions
-from .envs import SHAPING_VARIANTS
+from .envs import SHAPING_VARIANTS, demo_rewards
 from .results import Stopwatch, run_dir, write_json
 from .rl import (
     DemoMixReplayBuffer,
@@ -80,8 +80,8 @@ def main(argv=None) -> None:
 
     if args.demo_buffer and args.algo != "sac":
         ap.error("--demo-buffer needs an off-policy learner (--algo sac)")
-    if args.demo_buffer and args.shaping != "env":
-        ap.error("demo rewards are the env reward, so --demo-buffer needs --shaping env")
+    if args.demo_buffer and {"reach_weight", "goal_weight"} & set(SHAPING_VARIANTS[args.shaping]):
+        ap.error("demo transitions can't get potential-based shaping: use --shaping env or env_success")
 
     torch.set_num_threads(args.threads)
     cfg = load_config(args.config or f"configs/rl/{args.algo}.yaml")
@@ -137,11 +137,13 @@ def main(argv=None) -> None:
         log_wandb(run, {"bc/final_loss": bc_curve[-1]}, step=0)
     if args.demo_buffer:
         d = load_demo_transitions(episodes)
-        model.replay_buffer.set_demos(d.obs, d.actions, d.next_obs, d.rewards, d.dones)
+        rewards = demo_rewards(d.rewards, d.dones, args.shaping, cfg["hyperparams"].get("gamma", 0.99))
+        model.replay_buffer.set_demos(d.obs, d.actions, d.next_obs, rewards, d.dones)
         n_demos = d.n_episodes
         print(
-            f"[{run_id}] demo buffer: {len(d):,} transitions from {d.n_episodes} demos, "
-            f"ratio {hcfg['demo_buffer']['demo_ratio']}"
+            f"[{run_id}] demo buffer: {len(d):,} transitions from {d.n_episodes} demos "
+            f"({int(d.dones.sum())} successes), ratio {hcfg['demo_buffer']['demo_ratio']}, "
+            f"shaping {args.shaping}"
         )
 
     meta = run_meta(
