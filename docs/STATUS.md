@@ -14,8 +14,8 @@ Updated by the lead (MM) before each weekly sync.
 
 **Next week (W0, then W1 of docs/plan.md v2)**
 - W0: ZP and SP accept the invite, own their code (#9, #15) and review #21 and #22; MM merges both.
-- W1: MM starts the SAC seeds (#3, D1); ZP times the GPU and reproduces the pretrained policy (#11,
-  D2); SP makes the results files merge cleanly and adds provenance columns (#26, #16) before
+- W1: MM starts the SAC seeds (#3, D1); SP times the GPU and reproduces the pretrained policy (#11,
+  D2; moved from ZP in plan v3, 2026-12-01); SP makes the results files merge cleanly and adds provenance columns (#26, #16) before
   anyone commits results.
 
 **Blockers**

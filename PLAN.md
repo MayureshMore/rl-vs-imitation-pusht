@@ -21,9 +21,9 @@ Close the VM and other training jobs before RL runs: train hours are wall-clock.
 - [ ] MM: `scripts/run_seeds.sh sac train_rl --algo sac` on an idle machine; read `train-min` at the
       first 50k-step eval line in `outputs/logs/sac_s0.log` and extrapolate. If it's far over the
       budget, stop, lower `total_timesteps` in configs/rl/sac.yaml and restart all seeds alike (D1)
-- [ ] ZP: Colab timing cell in [the notebook](notebooks/train_il_colab.ipynb); choose `STEPS` (D2);
-      s/step and GPU in NOTES.md
-- [ ] ZP: `scripts/eval_pretrained.sh cuda` on the Colab GPU. Reproduced if 50-episode success
+- [ ] SP: Colab timing cell in [the notebook](notebooks/train_il_colab.ipynb); choose `STEPS` (D2);
+      s/step and GPU in NOTES.md (SP-10)
+- [ ] SP: `scripts/eval_pretrained.sh cuda` on the Colab GPU. Reproduced if 50-episode success
       lands in ~52-78% (model card: 65.4% over 500 episodes)
 - [ ] SP: `python -m pushtbench.evaluate --policy random --method random --family baseline` (floor)
 - [ ] SP: `lerobot-eval` on the same 50 seeds with the pretrained model (command in
@@ -32,9 +32,10 @@ Close the VM and other training jobs before RL runs: train hours are wall-clock.
 ## W2: core comparison
 - [ ] MM: SAC seeds finish (started in W1)
 - [ ] MM: `scripts/run_seeds.sh ppo train_rl --algo ppo` (P1)
-- [ ] ZP: Diffusion Policy on keypoints at 10 / 25 / 100% (50% if D2 allows), same `STEPS` for all
-      (notebook); `python scripts/eval_il.py --all` on the GPU; bring `results/` back; commit
-- [ ] ZP: `python -m pushtbench.bc --demo-frac <frac> --seed 0` for the same fractions (P1)
+- [ ] SP: Diffusion Policy on keypoints at 10 / 25 / 100% (50% if D2 allows), same `STEPS` for all
+      (notebook); `python scripts/eval_il.py --all` on the GPU; bring `results/` back; commit (SP-11)
+- [ ] ZP: `python -m pushtbench.bc --demo-frac <frac> --seed <seed>` for the same fractions, seeds
+      0, 1 and 2 (P1)
 - [ ] SP: `python scripts/plot_results.py`. Any seed flat at 0? Any run where `avg_max_reward` is
       high but success low (hovering under 95%)? Write it up for D3
 
@@ -45,7 +46,7 @@ Close the VM and other training jobs before RL runs: train hours are wall-clock.
 - [ ] ZP: Diffusion Policy on images at the same fractions; ACT on 100% (P2, only if D3 allows)
 - [ ] SP: compare every method at equal env steps and equal train hours (SP-8)
 - [ ] SP: `python scripts/plot_results.py`; paste `results/SUMMARY.md` into the README
-- [ ] SP (IL GIFs from ZP's shared checkpoints, on the GPU): `python scripts/make_gifs.py`
+- [ ] ZP (the Diffusion GIFs from SP's shared checkpoints, on the GPU): `python scripts/make_gifs.py`
 - [ ] Each person: own README section, "What failed" entries, resume bullets, interview answers
       (docs/plan.md section 7)
 - [ ] MM: README headline with real numbers; check the README renders (plots, GIFs, links)
