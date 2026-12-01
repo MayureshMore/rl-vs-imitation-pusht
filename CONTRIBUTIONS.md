@@ -45,6 +45,8 @@ over the evaluation and results code listed above under MM.
 
 - 2026-11-30: Results JSON files end with a newline, so committed results pass lint; `rel()`
   writes repo-relative paths with forward slashes on every OS.
+- 2026-11-30: `scripts/crosscheck_lerobot_eval.py`: checks our 50 test start states equal
+  `lerobot-eval --seed=1000`'s, and compares the two evaluators per episode (SP-4, #18).
 - 2026-12-01: `eval_pretrained.sh` loads `lerobot/diffusion_pusht` directly (the Hub checkpoint
   was converted upstream, and re-migrating it dropped its normalization stats); `LeRobotPolicy`
   now refuses a checkpoint without stats (SP-10, #11).
