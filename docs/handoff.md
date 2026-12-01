@@ -40,12 +40,15 @@ Updated at the end of every session: done, next, blockers, who drove. Newest at 
   #12, #24) and the imitation write-up (SP-9); ZP owns BC (3 seeds), Diffusion on images and ACT,
   and the GIFs (ZP-6, ZP-5, ZP-8). CLAUDE.md section 12, CODEOWNERS, CONTRIBUTIONS.md owners,
   PLAN.md and the README owner table match. Decision in docs/decisions.md.
+- Issues rewritten to match v3: #11, #12 and #24 reassigned to SP (SP-10, SP-11, SP-12); #25
+  (ZP-8), #28 (SP-9), #20 (SP-6) and #14 (ZP-6) rescoped; "Blocked by" updated on #6, #8, #13 and
+  #18.
 
 **Next**
-- ZP and SP: review this PR (it changes both your workstreams).
+- ZP and SP: review #41 (it changes both your workstreams).
 - SP: SP-10 (Colab timing, `scripts/eval_pretrained.sh`), then SP-11.
 - ZP: finish #30-#33; ZP-6 with 3 seeds once #35 and #36 merge.
-- MM: reassign and rewrite issues #11, #12, #24, #25, #20, #28, #14, #6, #8, #18 to match v3.
+- MM: copy the new P5 row of CLAUDE.md section 1 to the other three repos.
 
 **Blockers**
 - This PR is stacked on #29 and merges after it.
