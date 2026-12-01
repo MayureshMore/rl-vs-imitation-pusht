@@ -34,11 +34,12 @@ def evals_csv() -> Path:
 
 
 def rel(path) -> str:
-    """Path relative to the repo when it is inside it, so CSV rows stay portable."""
+    """Path relative to the repo when it is inside it, with forward slashes on every OS, so CSV rows
+    stay portable."""
     try:
-        return str(Path(path).resolve().relative_to(REPO_ROOT))
+        return Path(path).resolve().relative_to(REPO_ROOT).as_posix()
     except ValueError:
-        return str(path)
+        return Path(path).as_posix()
 
 
 EVAL_COLUMNS = [
@@ -130,7 +131,7 @@ def append_eval_row(row: dict, path: Path | None = None) -> None:
 
 def write_json(obj: dict, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, indent=2, default=float))
+    path.write_text(json.dumps(obj, indent=2, default=float) + "\n")  # end-of-file-fixer wants it
 
 
 class Stopwatch:
