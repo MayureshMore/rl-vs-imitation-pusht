@@ -2,6 +2,23 @@
 
 Updated at the end of every session: done, next, blockers, who drove. Newest at the top.
 
+## 2026-12-01 (driver: MM): SAC work up for review, PPO started
+
+**Done**
+- Tags `runs/sac` (`8b38f55`) and `runs/sac-env-success` (`48cf88e`) keep the commits the SAC rows
+  record reachable after rebase merges.
+- This branch rebased onto #29 and opened as a PR (MM-2 analysis, MM-3).
+- PPO, 3 seeds x 5M env steps (MM-4, #5), started 08:24 on branch `mm/exp/ppo-seeds` at `main`
+  (`7691ee7`), rows outside the repo in `runs/ppo/results`.
+
+**Next**
+- MM: after #35 and #36 merge, add the SAC and `env_success` rows in the new format and switch
+  `scripts/compare_shaping.py` and `scripts/plot_hover.py` to `load_evals()`.
+- MM: `wandb login`, then `wandb sync` the offline runs for the W&B links.
+
+**Blockers**
+- This PR is stacked on #29, which waits on one re-approval.
+
 ## 2026-11-30, third session (driver: MM): success bonus tested, barely helps
 
 **Done**

@@ -22,9 +22,9 @@ Newest entries at the top. Write problems down while they happen, not afterwards
 ### 2026-11-30, `env_success` (driver: MM)
 - **What I did:** SAC with the `env_success` success bonus, 3 seeds x 1M env steps:
   `PYTHON="/usr/bin/time -l <python>" scripts/run_seeds.sh sac_env_success train_rl --algo sac --shaping env_success --wandb offline`
-  at commit `48cf88e`, `configs/rl/sac.yaml` unchanged, run IDs `sac_env_success_s0..s2`. Rows and
-  per-episode files sit next to the SAC ones, outside the repo, until SP-7 and SP-2 land. W&B
-  offline, not synced.
+  at commit `48cf88e` (tag `runs/sac-env-success`), `configs/rl/sac.yaml` unchanged, run IDs
+  `sac_env_success_s0..s2`. Rows and per-episode files sit next to the SAC ones, outside the repo,
+  until SP-7 and SP-2 land. W&B offline, not synced.
 - **Timing:** started 13:34, all three done at 16:01. 2.41 / 2.35 / 2.41 train hours (wall-clock,
   evaluation excluded); whole process 2.45 / 2.40 / 2.46 h. Load average 2.66 at the start; load
   during the run was not sampled.
@@ -50,7 +50,7 @@ Newest entries at the top. Write problems down while they happen, not afterwards
 
 ### 2026-11-30 (driver: MM)
 - **What I did:** SAC, 3 seeds x 1M env steps (MM-2, #3):
-  `scripts/run_seeds.sh sac train_rl --algo sac --wandb offline` at commit `8b38f55`,
+  `scripts/run_seeds.sh sac train_rl --algo sac --wandb offline` at commit `8b38f55` (tag `runs/sac`),
   `configs/rl/sac.yaml` unchanged, run IDs `sac_s0`, `sac_s1`, `sac_s2`. Until SP-7 and SP-2 fix
   the results format, the rows and per-episode files are kept outside the repo
   (`PUSHTBENCH_RESULTS`). The W&B runs are offline and not synced yet.
