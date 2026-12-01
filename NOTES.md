@@ -46,7 +46,7 @@ Newest entries at the top. Write problems down while they happen, not afterwards
   `--demo-buffer` gets no shaping terms. Fix before MM-5 combines demos with `env_success`.
 - **D1:** the revisit condition in D1 is met: `env_success` stays near 0% while average max reward
   is still rising for seeds 1 and 2 (0.80 to 0.86 and 0.80 to 0.88 over the last 300k steps).
-  Decision on the budget: TODO (MM).
+  Decision: keep 1M, no rerun (`docs/decisions.md`, "D1 revisited").
 
 ### 2026-11-30 (driver: MM)
 - **What I did:** SAC, 3 seeds x 1M env steps (MM-2, #3):
