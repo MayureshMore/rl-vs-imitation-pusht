@@ -42,6 +42,8 @@ BC/demo-buffer hybrids, UCB reward-shaping bandit). Owns scope, `docs/decisions.
 - 2026-12-01, MM-5 (#6): ran the two hybrids, 3 seeds each; found that demos in every batch
   speed SAC up and that BC→SAC loses the BC policy (entropy blowup during the warmup, then
   drift), and checked three fixes (`docs/failure_analysis.md`).
+- 2026-12-01, MM-8 (#23): RL write-up: the README's RL failure entries and UCB result, and the RL
+  answers in `docs/interview_prep.md` (numbers from `results/` still to fill).
 
 ## Zeel Patel (ZP): imitation workstream
 
