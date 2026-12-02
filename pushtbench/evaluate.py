@@ -233,7 +233,7 @@ def main(argv=None) -> None:
         "device": args.train_device,
         "checkpoint": args.path or "",
         "notes": args.notes,
-        "config_path": args.config_path,
+        "config_path": rel(args.config_path) if args.config_path else "",
         "dataset_repo": args.dataset_repo,
         "dataset_revision": args.dataset_revision,
         "wandb_run_id": args.wandb_run_id,

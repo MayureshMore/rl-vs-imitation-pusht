@@ -28,7 +28,7 @@ from stable_baselines3.common.callbacks import CallbackList
 
 from .demos import KEYPOINTS_REPO, episodes_for_frac, load_bc_pairs, load_demo_transitions
 from .envs import SHAPING_VARIANTS, demo_rewards
-from .results import Stopwatch, hf_dataset_revision, run_dir, wandb_run_id, write_json
+from .results import Stopwatch, hf_dataset_revision, rel, run_dir, wandb_run_id, write_json
 from .rl import (
     DemoMixReplayBuffer,
     FreezeActor,
@@ -157,7 +157,7 @@ def main(argv=None) -> None:
     )
     configs = [args.config or f"configs/rl/{args.algo}.yaml"] + ([args.hybrid_config] if uses_demos else [])
     meta.update(
-        config_path=";".join(configs),
+        config_path=";".join(rel(c) for c in configs),
         dataset_repo=KEYPOINTS_REPO if uses_demos else "",
         dataset_revision=hf_dataset_revision(KEYPOINTS_REPO) if uses_demos else "",
         wandb_run_id=wandb_run_id(run),
