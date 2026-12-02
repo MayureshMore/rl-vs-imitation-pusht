@@ -1,15 +1,24 @@
 import csv
 import os
+import platform
+import sys
+import types
 from pathlib import Path
 
 import pytest
 
 from pushtbench.evaluate import TEST_SEED_START, evaluate_and_log, run_episodes
 from pushtbench.policies import RandomPolicy
-from pushtbench.results import EVAL_COLUMNS, REPO_ROOT, append_eval_row, rel, wilson_interval, write_json
-
-
-from pushtbench.results import EVAL_COLUMNS, append_eval_row, device_name, wilson_interval
+from pushtbench.results import (
+    EVAL_COLUMNS,
+    REPO_ROOT,
+    append_eval_row,
+    cpu_model,
+    device_name,
+    rel,
+    wilson_interval,
+    write_json,
+)
 
 
 def test_same_seeds_same_results():
@@ -91,3 +100,21 @@ def test_checkpoint_without_norm_stats_is_refused():
 def test_cpu_device_names_the_chip():
     name = device_name("cpu")
     assert name.startswith("cpu:") and name not in ("cpu:", "cpu:arm", "cpu:arm64", "cpu:x86_64")
+
+
+def test_cpu_model_reads_the_windows_registry(monkeypatch):
+    class Key:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    fake = types.SimpleNamespace(
+        HKEY_LOCAL_MACHINE=0,
+        OpenKey=lambda root, sub: Key(),
+        QueryValueEx=lambda key, name: ("Intel(R) Core(TM) i7-12700H  " if name == "ProcessorNameString" else None, 1),
+    )
+    monkeypatch.setitem(sys.modules, "winreg", fake)
+    monkeypatch.setattr(platform, "system", lambda: "Windows")
+    assert cpu_model() == "Intel(R) Core(TM) i7-12700H"

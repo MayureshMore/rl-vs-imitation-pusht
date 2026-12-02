@@ -125,6 +125,11 @@ def cpu_model() -> str:
                 for line in f:
                     if line.startswith("model name"):
                         return line.split(":", 1)[1].strip()
+        if platform.system() == "Windows":
+            import winreg
+
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as k:
+                return winreg.QueryValueEx(k, "ProcessorNameString")[0].strip()
     except OSError:
         pass
     return platform.processor() or platform.machine()
