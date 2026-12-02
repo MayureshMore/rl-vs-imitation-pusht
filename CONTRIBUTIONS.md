@@ -29,7 +29,8 @@ BC/demo-buffer hybrids, UCB reward-shaping bandit). Owns scope, `docs/decisions.
 Owns: Diffusion Policy at 2-4 demo fractions (and ACT, BC). Takes over the imitation code listed
 above under MM.
 
-- _Add entries as PRs land._
+- 2026-11-30: Regression test for the LeRobot demo-subset sampler fix, and the upstream
+  decision (ZP-2, #10).
 
 ## Shradha Pujari (SP): evaluation and results workstream
 

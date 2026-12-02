@@ -2,6 +2,20 @@
 
 Updated at the end of every session: done, next, blockers, who drove. Newest at the top.
 
+## 2026-11-30 (driver: ZP): ZP-2 regression test for the subset sampler fix
+
+**Done**
+- `tests/test_lerobot_train.py`: a fake subset dataset with LeRobot's `_absolute_to_relative_idx`
+  map, so CI needs no download. Checks every index is in range for several subsets, the frames are
+  the same ones relabelled (last frames still dropped), the unpatched 0.4.4 sampler goes out of
+  range, nothing changes with all episodes, and `patch()` swaps the sampler in.
+- Upstream decision in docs/decisions.md: LeRobot fixed this in v0.6.0, so nothing to report; we
+  keep the patch on 0.4.4.
+
+**Next**
+- ZP-1 (#9): rerun `scripts/check_demos.py` and commit `results/demo_check.json`.
+- ZP-3 (#11): GPU timing and the pretrained reproduction on Colab.
+
 ## 2026-11-29, second session (driver: MM): MM-1 interfaces (#2)
 
 **Done**
