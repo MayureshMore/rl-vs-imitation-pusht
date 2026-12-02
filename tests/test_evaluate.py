@@ -83,3 +83,18 @@ def test_checkpoint_without_norm_stats_is_refused():
     check_norm_stats(SimpleNamespace(steps=[with_stats, identity]))
     with pytest.raises(ValueError, match="no normalization stats"):
         check_norm_stats(SimpleNamespace(steps=[without]), path="x")
+
+
+def test_row_without_run_id_is_refused():
+    with pytest.raises(ValueError, match="run_id"):
+        append_eval_row({"method": "random"})
+
+
+def test_old_single_file_is_warned_about(isolated_results):
+    from pushtbench.results import load_evals
+
+    old = Path(os.environ["PUSHTBENCH_RESULTS"]) / "evals.csv"
+    old.parent.mkdir(parents=True)
+    old.write_text("run_id\nsac_s0\n")
+    with pytest.warns(UserWarning, match="old single-file layout"):
+        load_evals()
