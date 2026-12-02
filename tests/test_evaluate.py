@@ -62,3 +62,24 @@ def test_write_json_ends_with_newline(tmp_path):
 
 def test_rel_is_repo_relative_with_forward_slashes():
     assert rel(REPO_ROOT / "outputs" / "sac_s0" / "final.zip") == "outputs/sac_s0/final.zip"
+
+
+def test_checkpoint_without_norm_stats_is_refused():
+    """A migrated checkpoint without its stats outputs (1, 1) px and would silently score 0%."""
+    pytest.importorskip("lerobot")
+    from types import SimpleNamespace
+
+    from lerobot.configs.types import FeatureType, NormalizationMode, PolicyFeature
+
+    from pushtbench.policies import check_norm_stats
+
+    feats = {"action": PolicyFeature(type=FeatureType.ACTION, shape=(2,))}
+    norm = {FeatureType.ACTION: NormalizationMode.MIN_MAX}
+    with_stats = SimpleNamespace(features=feats, norm_map=norm, _tensor_stats={"action": {"min": 0, "max": 1}})
+    without = SimpleNamespace(features=feats, norm_map=norm, _tensor_stats={})
+    identity = SimpleNamespace(
+        features=feats, norm_map={FeatureType.ACTION: NormalizationMode.IDENTITY}, _tensor_stats={}
+    )
+    check_norm_stats(SimpleNamespace(steps=[with_stats, identity]))
+    with pytest.raises(ValueError, match="no normalization stats"):
+        check_norm_stats(SimpleNamespace(steps=[without]), path="x")
