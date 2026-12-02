@@ -78,3 +78,12 @@ def test_summary_shows_hours_and_cost(plot_results, monkeypatch):
     assert "| 3.00 | 6.00 | cpu:Apple M3 Max | 1.50 USD |" in sac
     assert "| cpu | 2 | 6.00 | 0.50 USD | 3.00 USD |" in summary
     assert "| cuda | 1 | 1.50 | TODO(rate) | TODO(rate) |" in summary
+
+
+def test_cost_per_run_prices_each_run_by_its_own_hardware(plot_results):
+    import pandas as pd
+
+    rates = {"currency": "USD", "per_hour": {"cpu": 0.5, "cuda": 2.0}}
+    g = pd.DataFrame({"train_hours": [2.0, 1.0], "device": ["cpu:Apple M3 Max", "cuda:Tesla T4"]})
+    assert plot_results.fmt_cost_per_run(g, rates) == "1.50 USD"  # (2 * 0.5 + 1 * 2.0) / 2
+    assert plot_results.fmt_cost_per_run(g, RATES) == "TODO(rate)"  # cuda has no rate there

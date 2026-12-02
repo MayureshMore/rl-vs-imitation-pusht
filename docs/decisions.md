@@ -110,3 +110,19 @@ entry that says why. Owner: the lead (MM).
   read; `load_evals()` warns if one is present, so its rows are split into per-run files rather
   than silently dropped. `il_runs.csv` and `ucb_log.csv` keep one file each, since each has a
   single writer.
+
+## 2026-12-01: hourly rates for the cost column (SP-5, #19)
+- **Decision (MM, on #39):** cost = train hours x what renting comparable hardware would cost,
+  priced by what each run used. "What we paid" would make every method free (Colab, Kaggle and an
+  owned Mac), so the column would say nothing.
+- **Rates** (`configs/cost_rates.yaml`), Google Cloud on-demand, Iowa (us-central1), read on
+  2026-12-01:
+  - `cpu`: e2-standard-2 (2 vCPU, 8 GiB), $0.06701142 / hour. Each SAC seed used about one core
+    with 2 torch threads (NOTES.md: 0.97 of a core per process), so a whole-machine rate would
+    charge each run for all 14 cores.
+  - `cuda`: 1 NVIDIA T4, $0.35 / hour, plus an n1-standard-4 host (4 vCPU, 15 GiB), $0.189999 / hour:
+    $0.539999 / hour. Colab gave us a T4; `train_il.sh` uses 4 data-loader workers by default.
+  - `mps`: none; no planned training run uses it.
+- **Sources:** https://cloud.google.com/products/compute/pricing/general-purpose (E2 and N1 tables)
+  and https://cloud.google.com/products/compute/gpus-pricing (GPU table), region Iowa (us-central1).
+  Prices change; the date above is when they were read.

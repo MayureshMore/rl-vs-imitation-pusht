@@ -51,6 +51,18 @@ def fmt_cost(hours: float, device, rates: dict) -> str:
     return "TODO(rate)" if rate is None else f"{hours * rate:.2f} {rates['currency']}"
 
 
+def fmt_cost_per_run(g: pd.DataFrame, rates: dict) -> str:
+    """Mean cost of a method's runs, each priced by its own hardware (seeds may run on different machines)."""
+    runs = g.dropna(subset=["train_hours"])
+    if runs.empty:
+        return "–"
+    per_run = [rates["per_hour"].get(hardware_class(d)) for d in runs["device"]]
+    if any(r is None for r in per_run):
+        return "TODO(rate)"
+    costs = [h * r for h, r in zip(runs["train_hours"], per_run, strict=True)]
+    return f"{sum(costs) / len(costs):.2f} {rates['currency']}"
+
+
 def compute_table(fin: pd.DataFrame, rates: dict) -> str:
     """Train hours and cost per hardware class, summed over every run's final checkpoint."""
     lines = [
@@ -304,7 +316,7 @@ def summary_table(df: pd.DataFrame, target: float, rates: dict) -> str:
                     "–" if pd.isna(g["train_hours"].mean()) else f"{g['train_hours'].mean():.2f}",
                     "–" if pd.isna(g["train_hours"].mean()) else f"{g['train_hours'].sum():.2f}",
                     str(g["device"].iloc[0]),
-                    fmt_cost(g["train_hours"].mean(), g["device"].iloc[0], rates),
+                    fmt_cost_per_run(g, rates),
                 ]
             )
             + " |"
