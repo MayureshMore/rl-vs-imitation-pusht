@@ -1,7 +1,7 @@
 """SP-4 (#18): cross-check the shared evaluation against LeRobot's own `lerobot-eval`.
 
     python scripts/crosscheck_lerobot_eval.py start-states        # CPU, a few seconds
-    python scripts/crosscheck_lerobot_eval.py compare OURS.json LEROBOT_EVAL_INFO.json
+    python scripts/crosscheck_lerobot_eval.py compare OURS.json LEROBOT_EVAL_INFO.json [--seed 1000]
 
 `start-states` checks that our test episodes are the ones `lerobot-eval --seed=1000` plays: episode
 k reset with seed 1000 + k gives the same T and agent position in both (LeRobot seeds batch b, env i
@@ -9,6 +9,10 @@ with 1000 + b * batch_size + i, so that holds for any batch size).
 
 `compare` joins two runs of the same policy by seed: ours (`results/eval_details/<run_id>__<step>.json`)
 and LeRobot's (`<output_dir>/eval_info.json`), and writes `results/crosscheck_lerobot_eval.json`.
+lerobot-eval 0.4.4's eval_info.json is `{"per_task": [{"metrics": {"successes", "max_rewards",
+"sum_rewards", "video_paths"}}], "per_group", "overall"}`: per-episode lists in episode order, with no
+seeds. Episode i was reset with `--seed + i` (batch b, env i gets seed + b * batch_size + i), so
+`compare` rebuilds the seeds from the same start seed.
 
 Same start states are not the same episodes for a stochastic policy. We reseed torch per episode;
 lerobot-eval seeds it once and samples a batch of envs together, so Diffusion Policy draws different
@@ -27,7 +31,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from pushtbench.evaluate import N_EVAL_EPISODES, TEST_SEED_START  # noqa: E402
-from pushtbench.results import results_dir, wilson_interval, write_json  # noqa: E402
+from pushtbench.results import rel, results_dir, wilson_interval, write_json  # noqa: E402
 
 
 def start_states(n_episodes: int = N_EVAL_EPISODES, batch_size: int = 10) -> float:
@@ -54,10 +58,23 @@ def start_states(n_episodes: int = N_EVAL_EPISODES, batch_size: int = 10) -> flo
     return worst
 
 
-def compare(ours: dict, lerobot: dict) -> dict:
+def lerobot_episodes(eval_info: dict, start_seed: int = TEST_SEED_START) -> dict[int, dict]:
+    """Per-episode results from lerobot-eval's eval_info.json, keyed by the seed each episode used."""
+    tasks = eval_info["per_task"]
+    if len(tasks) != 1:
+        raise ValueError(f"expected one task (Push-T), got {len(tasks)}")
+    m = tasks[0]["metrics"]
+    rows = zip(m["successes"], m["max_rewards"], m["sum_rewards"], strict=True)
+    return {
+        start_seed + i: {"success": bool(s), "max_reward": float(mx), "sum_reward": float(sm)}
+        for i, (s, mx, sm) in enumerate(rows)
+    }
+
+
+def compare(ours: dict, lerobot: dict, start_seed: int = TEST_SEED_START) -> dict:
     """Join per-episode results by seed. `ours` is an eval_details JSON, `lerobot` an eval_info.json."""
     a = {int(e["seed"]): e for e in ours["per_episode"]}
-    b = {int(e["seed"]): e for e in lerobot["per_episode"]}
+    b = lerobot_episodes(lerobot, start_seed)
     if set(a) != set(b):
         raise ValueError(
             f"different seeds: only ours {sorted(set(a) - set(b))}, only lerobot {sorted(set(b) - set(a))}"
@@ -96,6 +113,7 @@ def main(argv=None) -> None:
     c = sub.add_parser("compare", help="compare per-episode results of the same policy")
     c.add_argument("ours", type=Path, help="results/eval_details/<run_id>__<step>.json")
     c.add_argument("lerobot", type=Path, help="lerobot-eval's <output_dir>/eval_info.json")
+    c.add_argument("--seed", type=int, default=TEST_SEED_START, help="the --seed lerobot-eval ran with")
     args = ap.parse_args(argv)
 
     if args.cmd == "start-states":
@@ -103,8 +121,8 @@ def main(argv=None) -> None:
         print(f"{N_EVAL_EPISODES} test seeds: max start-state difference vs lerobot-eval = {worst} px")
         sys.exit(0 if worst == 0.0 else 1)
 
-    out = compare(json.loads(args.ours.read_text()), json.loads(args.lerobot.read_text()))
-    out["ours_file"], out["lerobot_file"] = str(args.ours), str(args.lerobot)
+    out = compare(json.loads(args.ours.read_text()), json.loads(args.lerobot.read_text()), args.seed)
+    out["ours_file"], out["lerobot_file"] = rel(args.ours), rel(args.lerobot)
     write_json(out, results_dir() / "crosscheck_lerobot_eval.json")
     o, lr = out["ours"], out["lerobot_eval"]
     print(
