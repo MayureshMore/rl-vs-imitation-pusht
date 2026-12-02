@@ -16,6 +16,7 @@ import os
 import platform
 import subprocess
 import time
+import warnings
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -37,7 +38,9 @@ def evals_dir() -> Path:
 
 def eval_csv(run_id: str) -> Path:
     """results/evals/<run_id>.csv: every evaluation of one run (docs/plan.md section 2.5)."""
-    return evals_dir() / f"{run_id or 'run'}.csv"
+    if not run_id:
+        raise ValueError("an eval row needs a run_id: rows are stored one file per run")
+    return evals_dir() / f"{run_id}.csv"
 
 
 def load_evals(**read_csv_kwargs):
@@ -45,6 +48,13 @@ def load_evals(**read_csv_kwargs):
 
     Files written before a column was appended just have NaN in it (columns are append-only).
     """
+    old = results_dir() / "evals.csv"
+    if old.exists():
+        warnings.warn(
+            f"{old} uses the old single-file layout and is not read; split its rows into "
+            f"{evals_dir()}/<run_id>.csv (SP-7, #26)",
+            stacklevel=2,
+        )
     import pandas as pd
 
     paths = sorted(evals_dir().glob("*.csv"))
@@ -134,11 +144,11 @@ def device_name(device: str) -> str:
 
 
 def append_eval_row(row: dict, path: Path | None = None) -> None:
-    path = path or eval_csv(row.get("run_id", ""))
-    path.parent.mkdir(parents=True, exist_ok=True)
     unknown = set(row) - set(EVAL_COLUMNS)
     if unknown:
         raise KeyError(f"unknown eval columns: {sorted(unknown)}")
+    path = path or eval_csv(row.get("run_id", ""))
+    path.parent.mkdir(parents=True, exist_ok=True)
     full = {k: row.get(k, "") for k in EVAL_COLUMNS}
     full["timestamp"] = full["timestamp"] or time.strftime("%Y-%m-%dT%H:%M:%S")
     full["git_commit"] = full["git_commit"] or git_commit()
