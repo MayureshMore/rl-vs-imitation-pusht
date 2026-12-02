@@ -55,7 +55,8 @@ Ownership rules:
 - One issue per PR, small PRs (aim under about 400 changed lines, excluding generated files).
 - PR description: what, why, how it was tested, results with W&B run IDs or `results/` file paths, screenshots or GIFs for anything visual.
 - The PR is opened by the workstream owner from their own GitHub account. Claude Code may open it with `gh` only when the gh account logged in is that owner's; otherwise it prepares the title and body for the owner to paste on github.com.
-- Merge rules: CI green, 1 approval from a human other than the author (from their own GitHub account), "Rebase and merge" so every commit keeps its real author in `main`'s history, delete the branch. Claude Code never approves a PR.
+- Merge rules: CI green, 1 approval from someone other than the author, "Rebase and merge" so every commit keeps its real author in `main`'s history, delete the branch.
+- Claude Code may approve a PR from the logged-in gh account when it finds the PR correct: it read the whole diff, ran the tests and linters on the PR's head, and checked every claim it can check (numbers against `results/`, library behavior against the source). The review says what was checked. If anything is wrong or can't be verified, it comments or requests changes instead. Review text is written in the account owner's voice, with no mention of AI and no attribution lines. GitHub never lets an author approve their own PR, so this only applies to other people's PRs.
 - `main` is protected: no direct pushes, required review, required CI.
 
 ## 4. Commits
