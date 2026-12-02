@@ -51,6 +51,8 @@ Updated at the end of every session: done, next, blockers, who drove. Newest at 
   at every step count (0.876 vs 0.778 average max reward at 1M) but stay at 0-2/50; BC→SAC drops
   the BC policy and ends at 0.05. Failure entry; #47 holds the entropy weight during the warmup.
   Rows in `runs/hybrid/results`.
+- RL write-up drafted (MM-8, #23): README failure entries, UCB result, interview answers; the
+  numbers that must come from `results/SUMMARY.md` stay `TODO(measure)` until the rows land.
 - Fixes on `main`-based PRs: #43 (demo buffer with the success bonus), #44 (training logs the env
   return), #47 (entropy weight held during the BC→SAC warmup).
 
