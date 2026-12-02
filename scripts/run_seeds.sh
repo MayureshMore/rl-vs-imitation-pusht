@@ -19,7 +19,7 @@ pids=()
 for s in ${SEEDS:-0 1 2}; do
   log="outputs/logs/${TAG}_s${s}.log"
   echo "starting $MODULE seed $s -> $log"
-  $PY -u -m "pushtbench.$MODULE" --seed "$s" "$@" > "$log" 2>&1 &
+  "$PY" -u -m "pushtbench.$MODULE" --seed "$s" "$@" > "$log" 2>&1 &
   pids+=($!)
 done
 status=0
