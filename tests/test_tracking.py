@@ -1,3 +1,4 @@
+import os
 import subprocess
 
 import pytest
@@ -28,6 +29,7 @@ def test_run_name_needs_initials(monkeypatch):
     assert wandb_run_name("sac_s0") == "sp-sac-s0"
 
 
+@pytest.mark.skipif(os.name == "nt", reason="needs bash")
 def test_train_il_sh_uses_the_same_name():
     """train_il.sh builds the LeRobot job name (= W&B run name) in bash; check it matches tracking.py."""
     script = (REPO_ROOT / "scripts" / "train_il.sh").read_text()
