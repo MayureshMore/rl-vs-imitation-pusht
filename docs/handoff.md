@@ -33,6 +33,39 @@ Updated at the end of every session: done, next, blockers, who drove. Newest at 
 - `lerobot/pusht` (images): the Hub's `main` differs from tag `v3.0`, which LeRobot trains on.
 - A local `outputs/pretrained/diffusion_pusht` migrated after 2026-11-30 has no stats; delete it.
 
+## 2026-12-01 (driver: SP): plan v3 sign-off, SP-3/SP-4/SP-5 PRs, review fixes
+
+**Done**
+- Plan v3 (#41) approved: SP owns the Diffusion Policy experiment (SP-10 #11, SP-11 #12, SP-12
+  #24, imitation write-up in SP-9 #28) plus evaluation, results, cost and plots.
+- #34 merged (results JSON newline, forward slashes in `rel()`).
+- New PRs: #37 (SP-3, W&B run names `<initials>-<experiment>-s<seed>` in `tracking.py` and
+  `train_il.sh`), #38 (`lerobot-eval` cross-check script; start states match LeRobot's `make_env`
+  exactly), #39 (SP-5, train hours and cost per method in SUMMARY.md, stacked on #36), #40 (device
+  column records the CPU model, not `cpu:arm`).
+- Review fixes pushed and answered on all six:
+  - #35: rows without a `run_id` are refused; an old single `results/evals.csv` is warned about.
+  - #36: `config_path` repo-relative in every caller; plan.md 2.5 notes that IL configs live in
+    git-ignored `outputs/`.
+  - #37: notebook initials `sp`; the bash test is skipped on Windows.
+  - #38: reads `eval_info.json`'s real `per_task` layout.
+  - #39: cost priced per run; rates in `configs/cost_rates.yaml` (GCP on-demand, Iowa, read
+    2026-12-01: CPU $0.067/h, T4 $0.54/h; MPS unpriced), recorded in decisions.md.
+  - #40: Windows reads the CPU name from the registry.
+
+**Next**
+- MM/ZP: merge #29, then #35 → #36 → #39 (first approval merges). #37, #38, #40 target `main`.
+- SP: after #29 and #35 merge, rebase the stack (decisions.md and handoff.md will conflict: keep
+  all entries), update the plan.md task table's `evals.csv` mentions, and commit the SP-1 sign-off
+  on `sp/docs/eval-signoff`. #39 only links #19 once it targets `main`.
+- SP: SP-10 on Colab (GPU timing, pretrained Diffusion repro); the SP-4 random floor once #35/#36
+  are in `main`, the cross-check after SP-10.
+- SP: create a W&B login and fill in the README run links.
+
+**Blockers**
+- #29 needs re-approving: SP's approval was dismissed again (2026-12-02 02:25 UTC).
+- The SP-1 sign-off and the stack rebase wait on #29 and #35.
+
 ## 2026-11-30 (driver: ZP): ZP-2 regression test for the subset sampler fix
 
 **Done**
