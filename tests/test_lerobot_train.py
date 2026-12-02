@@ -89,8 +89,9 @@ def test_all_episodes_leaves_the_sampler_unchanged(remembered):
 def test_patch_hooks_into_lerobot_train(monkeypatch, remembered):
     """The names the fix replaces still exist in lerobot-train, and patch() swaps both."""
     assert hasattr(lt, "make_dataset") and lt.EpisodeAwareSampler is EpisodeAwareSampler
-    monkeypatch.setattr(lt, "make_dataset", lt.make_dataset)
-    monkeypatch.setattr(lt, "EpisodeAwareSampler", lt.EpisodeAwareSampler)
+    # patch() replaces these module attributes; monkeypatch puts them back after the test
+    for name in ("make_dataset", "EpisodeAwareSampler", "save_checkpoint"):
+        monkeypatch.setattr(lt, name, getattr(lt, name))
     lerobot_train.patch()
     assert lt.EpisodeAwareSampler is lerobot_train.SubsetAwareSampler
     assert lt.make_dataset is lerobot_train._make_dataset_and_remember
