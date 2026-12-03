@@ -51,7 +51,11 @@ Four reward-shaping variants as bandit arms, each with its own SAC learner. UCB1
 form of the LinUCB rule in MM's SDN paper) moves the 1 M-step budget towards the variant that keeps
 scoring best on validation seeds; the baseline splits it evenly.
 
-**Result:** TODO(measure).
+**Result:** UCB found a shaping arm (`reach` or `reach_goal`) in every seed and spent most of the
+budget on it; its best arm matched the even split's final validation score with TODO(measure)% of
+the budget (`results/SUMMARY.md`). On the test seeds the selected arm got closer to the bar than the
+even split's, but success stayed low for both (TODO(measure)): shaping gets SAC closer to the bar,
+not over it. Details: NOTES.md, 2026-12-01.
 
 ![UCB vs even split](plots/ucb_vs_even.png)
 
@@ -81,10 +85,41 @@ Each entry names the workstream owner who hit it. Setting up (MM; details in
   position, then the angle, and pymunk rotates about the centre of gravity, so the T landed up to
   90 px off. Solving for the position to pass made every demo replay match the dataset to < 1 px.
 
-Training runs:
+Training runs (RL, MM). Results stay `TODO(measure)` until the RL rows are in `results/`; each one
+names the script that prints it. Numbers read from the TensorBoard logs or one-off checks (action
+spread, entropy weight, critic loss, logged return) won't be in `results/`, so they stay in
+[docs/failure_analysis.md](docs/failure_analysis.md), next to each entry's table and plot:
 
-<!-- 3-5 sentences each: unstable runs, reward hacking, seeds that never learned. Symptom ->
-cause -> fix -> before/after number. Start from the watch list in docs/failure_analysis.md. -->
+- **SAC holds the T just under the success bar.** Three seeds of 1M env steps end at TODO(measure)
+  success, with an average max reward of TODO(measure) per seed (`python scripts/compare_shaping.py`
+  prints both): SAC pushes the T most of the way early and then holds it (`plots/sac_hover.png`).
+  My first guess was the incentive (with gamma = 0.99, hovering at 80% coverage is worth about 80
+  and finishing about 1), so I added a success bonus of 1/(1-gamma). Mean success went from
+  TODO(measure) to TODO(measure) (same script), because SAC rarely succeeds during training and the
+  bonus only pays on a success: a seed that never succeeded in training matched plain SAC to float
+  rounding (the script's first-training-success column). So the bottleneck is reaching the bar, not
+  the incentive; not fixed.
+- **PPO never found the reward.** Three seeds of 5M env steps end at TODO(measure) success
+  (`python scripts/compare_shaping.py --base ppo --variant ppo_reach_goal`), and their test
+  coverage stays where the untrained policy starts (average max reward TODO(measure) at step 0 and
+  at 5M; `python scripts/plot_exploration.py` prints both). Its action spread collapses with no
+  entropy bonus (`ent_coef: 0.0`), before the T reaches the goal in most episodes
+  (`plots/ppo_exploration.png`). Shaping that pays for progress every step (`reach_goal`) changed
+  nothing; not fixed.
+- **BC then SAC threw away the BC policy.** BC alone scores TODO(measure) (the step-0 rows of
+  `hybrid_bc_sac_f1.00_s*`), better than any final plain-SAC run; within 50k steps of SAC every seed
+  falls to an average max reward of TODO(measure) and stays there (`scripts/plot_exploration.py`,
+  `plots/hybrids_exploration.png`). "BC alone" here is SAC's own actor trained by BC, a different
+  network from ZP's BC baseline (`pushtbench.bc`); ZP's imitation write-up (ZP-8) explains the
+  difference. While the actor was frozen for the critic warmup, SAC's automatic entropy tuning kept
+  raising its weight and the critic loss exploded. Holding the weight during the warmup stops the
+  blowup but not the drift (the critic-loss peaks before and after are in the failure entry's
+  table); the next fix to try is a BC term in the actor's loss.
+- **The training curves showed the wrong return.** With reward shaping, PPO's `rollout/ep_rew_mean`
+  kept rising while its test coverage stayed flat (NOTES.md, 2026-12-01, PPO). The evaluator gave
+  exactly the training env's returns, so the bug was in the logging: SB3's `make_vec_env` adds a
+  second Monitor outside the shaping wrapper, which logged the shaped return. Building the vector
+  env without it fixed the log; a test checks that training itself is unchanged, step for step.
 
 ## What's in the demos
 
@@ -93,6 +128,14 @@ so they can seed an RL replay buffer as they are. But by the env's own success f
 goal covered), only **7 of 206 demos (3.4%) succeed**. People stopped at about 90% coverage
 (median 0.897). The pretrained Diffusion Policy is reported at 65.4% success, well above its
 teachers. Details and the check script: [docs/demo_data.md](docs/demo_data.md).
+
+The demos also never show a finish to an RL agent: in `lerobot/pusht_keypoints`, `next.success`
+is never true (`dataset_success_flags` in `results/demo_check.json`, from `scripts/check_demos.py`)
+and the dataset's reward never reaches 1, so none of the demo transitions is a success (the demos
+above that pass 95% only do so on their final action, which has no recorded next state). Putting
+demos in every SAC batch made SAC reach its own 1M-step coverage after TODO(measure) env steps
+(the `sac_demo_buffer_f1.00_s*` and `sac_s*` rows in `results/`), but not finish more often (MM,
+NOTES.md 2026-12-01).
 
 ## Setup
 
