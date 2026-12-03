@@ -31,7 +31,9 @@ number from `results/SUMMARY.md` or a plot.
   and look at the spread across seeds, not single runs.
 - If a seed never learned: SAC seed 0 never succeeded once in 1M training steps and stopped lower
   (0.67). All three PPO seeds stopped exploring (action spread 0.60 to 0.04-0.10) before they found
-  the reward. Both say the same thing: exploration, not the learning rule, limits RL here.
+  the reward. Both point to exploration: SAC rarely reached the bar during training, and PPO's
+  spread collapsed first. That isn't shown to be the cause: PPO ran with `ent_coef: 0.0` and I
+  didn't try an entropy bonus, so a PPO run with one would test it.
 
 ## 3. When would you choose RL over imitation learning for a real robot?
 
