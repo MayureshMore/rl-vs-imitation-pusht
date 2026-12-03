@@ -36,6 +36,7 @@ above under MM.
 
 - 2026-11-30: Regression test for the LeRobot demo-subset sampler fix, and the upstream
   decision (ZP-2, #10).
+- 2026-11-30: Reran the demo/simulator check and committed `results/demo_check.json` (ZP-1, #9).
 
 ## Shradha Pujari (SP): evaluation and results workstream
 
