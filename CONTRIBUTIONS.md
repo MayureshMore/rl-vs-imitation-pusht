@@ -36,6 +36,9 @@ above under MM.
 
 - 2026-11-30: Regression test for the LeRobot demo-subset sampler fix, and the upstream
   decision (ZP-2, #10).
+- 2026-11-30: `train_il.sh` logs training hours from sessions cut off by a disconnect, and
+  resumes from the newest checkpoint that finished saving when `checkpoints/last` is missing
+  (ZP-3, #11).
 
 ## Shradha Pujari (SP): evaluation and results workstream
 
