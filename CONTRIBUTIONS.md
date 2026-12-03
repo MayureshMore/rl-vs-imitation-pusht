@@ -28,6 +28,8 @@ BC/demo-buffer hybrids, UCB reward-shaping bandit). Owns scope, `docs/decisions.
 - 2026-12-01, prep for MM-5 (#6): the demo buffer can run with the success bonus
   (`--demo-buffer --shaping env_success`); found that the demo buffer holds no successful
   transitions.
+- 2026-12-01, MM-5 (#6): found SAC's entropy weight running away while the BC→SAC actor is frozen
+  (1.4 to 241 in 22k steps) and pinned it for the warmup.
 
 ## Zeel Patel (ZP): imitation workstream
 
