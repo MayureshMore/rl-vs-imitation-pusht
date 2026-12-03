@@ -39,4 +39,5 @@ above under MM.
 Owns: the shared evaluation script, compute and cost accounting, results pipeline and plots. Takes
 over the evaluation and results code listed above under MM.
 
-- _Add entries as PRs land._
+- 2026-11-30: Results JSON files end with a newline, so committed results pass lint; `rel()`
+  writes repo-relative paths with forward slashes on every OS.

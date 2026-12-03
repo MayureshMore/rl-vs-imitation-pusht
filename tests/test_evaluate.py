@@ -6,7 +6,7 @@ import pytest
 
 from pushtbench.evaluate import TEST_SEED_START, evaluate_and_log, run_episodes
 from pushtbench.policies import RandomPolicy
-from pushtbench.results import EVAL_COLUMNS, append_eval_row, wilson_interval
+from pushtbench.results import EVAL_COLUMNS, REPO_ROOT, append_eval_row, rel, wilson_interval, write_json
 
 
 def test_same_seeds_same_results():
@@ -51,3 +51,14 @@ def test_gifs_written(isolated_results, tmp_path):
     assert len(res["gifs"]) == 1
     ((kind, info),) = res["gifs"].items()
     assert (tmp_path / "gifs" / f"random_{kind}.gif").stat().st_size > 1000
+
+
+def test_write_json_ends_with_newline(tmp_path):
+    # pre-commit's end-of-file-fixer fails CI on committed results JSON without one
+    path = tmp_path / "x.json"
+    write_json({"a": 1}, path)
+    assert path.read_text().endswith("}\n")
+
+
+def test_rel_is_repo_relative_with_forward_slashes():
+    assert rel(REPO_ROOT / "outputs" / "sac_s0" / "final.zip") == "outputs/sac_s0/final.zip"
