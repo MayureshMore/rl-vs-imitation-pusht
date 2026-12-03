@@ -8,6 +8,7 @@ from pushtbench.envs import (
     action_from_unit,
     action_to_unit,
     coverage_from_keypoints,
+    demo_rewards,
     keypoint_obs_to_vec,
     make_raw_env,
     make_rl_env,
@@ -77,6 +78,23 @@ def test_shaping_keeps_env_reward_and_adds_success_bonus():
     _, shaped, term, _, info = env.step(np.array([50.0, 50.0]))
     assert info["is_success"] and term
     assert shaped >= 100.0
+
+
+def test_demo_rewards_match_the_shaping_wrapper():
+    r, d = np.array([0.5, 0.9], np.float32), np.array([False, True])
+    assert demo_rewards(r, d, "env").tolist() == pytest.approx([0.5, 0.9])
+    wrapper = RewardShaping(make_raw_env("keypoints"), gamma=0.99, **SHAPING_VARIANTS["env_success"])
+    assert demo_rewards(r, d, "env_success", gamma=0.99).tolist() == pytest.approx([0.5, 0.9 + wrapper.success_bonus])
+    for shaping in ("reach", "reach_goal"):
+        with pytest.raises(ValueError, match="potential"):
+            demo_rewards(r, d, shaping)
+
+
+def test_demo_buffer_refuses_potential_shaping():
+    from pushtbench import train_rl
+
+    with pytest.raises(SystemExit):
+        train_rl.main(["--algo", "sac", "--demo-buffer", "--shaping", "reach", "--wandb", "disabled"])
 
 
 def test_potential_shaping_telescopes():
