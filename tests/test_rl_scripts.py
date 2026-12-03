@@ -11,7 +11,7 @@ import pytest
 
 from pushtbench.results import REPO_ROOT
 
-RL_SCRIPTS = ["compare_shaping.py", "plot_hover.py"]
+RL_SCRIPTS = ["compare_shaping.py", "plot_exploration.py", "plot_hover.py"]
 
 
 @pytest.mark.parametrize("name", RL_SCRIPTS)
