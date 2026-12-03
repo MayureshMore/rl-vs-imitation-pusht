@@ -18,7 +18,7 @@ DEVICE_ARGS=()
 PRETRAINED=lerobot/diffusion_pusht
 
 # The shared evaluation (50 episodes, seeds 1000-1049), with a success and a failure GIF.
-$PY -m pushtbench.evaluate --policy lerobot --path "$PRETRAINED" ${DEVICE_ARGS[@]+"${DEVICE_ARGS[@]}"} \
+"$PY" -m pushtbench.evaluate --policy lerobot --path "$PRETRAINED" ${DEVICE_ARGS[@]+"${DEVICE_ARGS[@]}"} \
   --method pretrained_diffusion --family baseline --run-id pretrained_diffusion \
   --n-demos 206 --demo-frac 1.0 --train-steps 175000 \
   --notes "lerobot/diffusion_pusht, 175k-step checkpoint; model card: 65.4% over 500 eps" --gifs
