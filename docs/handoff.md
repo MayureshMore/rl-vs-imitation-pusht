@@ -2,7 +2,7 @@
 
 Updated at the end of every session: done, next, blockers, who drove. Newest at the top.
 
-## 2026-12-01 (driver: MM): SAC work up for review, PPO done, UCB running
+## 2026-12-01 (driver: MM): SAC, PPO and UCB up for review, hybrids running
 
 **Done**
 - Tags `runs/sac` (`8b38f55`) and `runs/sac-env-success` (`48cf88e`) keep the commits the SAC rows
@@ -13,14 +13,17 @@ Updated at the end of every session: done, next, blockers, who drove. Newest at 
   that. Failure entry and `plots/ppo_exploration.png`; this is the PPO PR, stacked on the SAC PR.
   Rows outside the repo in `runs/ppo/results`.
 - Found that shaped runs logged the shaped return as `rollout/ep_rew_mean`; fixed in #44.
-- UCB and even split, 3 seeds each (MM-6, #7), started 09:40 from the same commit; rows in
-  `runs/ucb/results`.
+- UCB and even split, 3 seeds each (MM-6, #7), 09:40-11:48 at `7691ee7`: UCB found a shaping arm
+  in every seed (11-14 of 20 pulls) and reached 0.725 / 0.901 / 0.894 average max reward against
+  0.450 / 0.732 / 0.594 for the even split; success at most 3/50. Rows in `runs/ucb/results`.
+- Hybrids, 3 seeds each (MM-5, #6): BC→SAC and SAC with demos in every batch, started 11:49 at
+  `7691ee7`; rows in `runs/hybrid/results`.
 
 **Next**
 - MM: after #35 and #36 merge, add the SAC and `env_success` rows in the new format and switch
   `scripts/compare_shaping.py` and `scripts/plot_hover.py` to `load_evals()`.
 - MM: `wandb login`, then `wandb sync` the offline runs for the W&B links.
-- MM: when UCB and even split finish, the hybrids (MM-5, #6), 3 seeds each.
+- MM: when the hybrids finish, their NOTES entry and PR; then the RL write-up (MM-8, #23).
 
 **Blockers**
 - This PR is stacked on #29, which waits on one re-approval.

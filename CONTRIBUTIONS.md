@@ -37,6 +37,8 @@ BC/demo-buffer hybrids, UCB reward-shaping bandit). Owns scope, `docs/decisions.
 - 2026-12-01, prep for MM-5 (#6): the demo buffer can run with the success bonus
   (`--demo-buffer --shaping env_success`); found that the demo buffer holds no successful
   transitions.
+- 2026-12-01, MM-6 (#7): ran UCB vs an even split over 4 reward-shaping arms, 3 seeds each;
+  UCB found a shaping arm and matched the even split's final score at 65% of the budget.
 
 ## Zeel Patel (ZP): imitation workstream
 
