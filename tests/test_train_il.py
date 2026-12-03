@@ -63,7 +63,11 @@ def make_checkpoint(root: Path, step: int, complete: bool) -> None:
 
 @needs_bash
 def test_fresh_run_and_crash_both_log_a_row(run_script):
+    t0 = time.monotonic()
     proc, calls, rows = run_script()
+    # run_script reads output through a pipe, like Colab's `!bash`: if the heartbeat's `sleep` held
+    # stdout open, this would take over 60 s instead of a few seconds
+    assert time.monotonic() - t0 < 30
     assert proc.returncode == 0, proc.stderr
     assert "--save_freq=2" in calls[-1] and "--resume=true" not in calls[-1]
     proc, calls, rows = run_script(stub_exit=1)

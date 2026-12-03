@@ -81,7 +81,9 @@ fi
 
 START=$(date +%s)
 echo "$START $START $GPU" > "$OPEN"
-( while sleep 60 && kill -0 $$ 2>/dev/null; do echo "$START $(date +%s) $GPU" > "$OPEN"; done ) &
+# Its output goes to /dev/null: otherwise its `sleep` keeps the script's stdout open after the script
+# ends, and a reader on a pipe (Colab's `!bash`, subprocess.run) waits up to a minute for it.
+( while sleep 60 && kill -0 $$ 2>/dev/null; do echo "$START $(date +%s) $GPU" > "$OPEN"; done ) >/dev/null 2>&1 &
 HEARTBEAT=$!
 finish() {
   kill "$HEARTBEAT" 2>/dev/null || true
