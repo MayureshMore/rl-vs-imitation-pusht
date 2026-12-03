@@ -100,7 +100,9 @@ Training runs (RL, MM; every number below comes from the scripts named in
   0.60 to 0.04-0.10 with no entropy bonus, before the T reaches the goal in most episodes. Shaping
   that pays for progress every step (`reach_goal`) changed nothing; not fixed.
 - **BC then SAC threw away the BC policy.** BC alone scores 2-3/50, better than any final plain-SAC
-  run; within 50k steps of SAC every seed falls to 0.05. While the actor was frozen for the critic
+  run; within 50k steps of SAC every seed falls to 0.05. "BC alone" here is SAC's own actor trained
+  by BC, a different network from ZP's BC baseline (`pushtbench.bc`); ZP's imitation write-up
+  (ZP-8) explains the difference. While the actor was frozen for the critic
   warmup, SAC's automatic entropy tuning raised its weight from about 1.4 to 350-410 and the critic
   loss exploded. Holding the weight during the warmup stops the blowup (critic loss peak 694,500
   down to 132) but not the drift; the next fix to try is a BC term in the actor's loss.
