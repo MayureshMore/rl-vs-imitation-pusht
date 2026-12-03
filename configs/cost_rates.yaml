@@ -1,0 +1,16 @@
+# Cost of one wall-clock training hour, in USD, by hardware class (SP-5, #19).
+# The class is the part of the `device` column before ":" (cpu:Apple M3 Max -> cpu, cuda:Tesla T4 -> cuda).
+# Basis (docs/decisions.md, 2026-12-01): on-demand price of renting comparable hardware on Google
+# Cloud, Iowa (us-central1), read on 2026-12-01 from
+#   https://cloud.google.com/products/compute/pricing/general-purpose (VMs) and
+#   https://cloud.google.com/products/compute/gpus-pricing (GPUs).
+# null = no rate: scripts/plot_results.py prints TODO(rate) instead of a cost.
+currency: USD
+per_hour:
+  # e2-standard-2 (2 vCPU, 8 GiB): each RL/BC run uses about one core with 2 torch threads.
+  cpu: 0.06701142
+  # 1 NVIDIA T4 ($0.35) + n1-standard-4 host (4 vCPU, 15 GiB, $0.189999): what Colab gave us,
+  # with the 4 data-loader workers train_il.sh uses by default.
+  cuda: 0.539999
+  # No planned training run uses mps.
+  mps: null
