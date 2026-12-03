@@ -66,7 +66,7 @@ echo "== $RUN_ID: $N_DEMOS demos from $DATASET, $STEPS steps, batch $BATCH_SIZE,
 OPEN="$RES/.il_open/$RUN_ID"
 mkdir -p "$RES/.il_open"
 log_session() {   # <start epoch s> <end epoch s> <device>; the row is timestamped at the end
-HOURS=$($PY -c "print(round(($2 - $1) / 3600, 4))")
+HOURS=$("$PY" -c "print(round(($2 - $1) / 3600, 4))")
 DEV=$3
 [[ -f "$RES/il_runs.csv" ]] || echo "timestamp,run_id,policy,dataset,demo_frac,n_demos,steps,batch_size,seed,device,session_hours,output_dir" > "$RES/il_runs.csv"
 echo "$(date -d "@$2" +%Y-%m-%dT%H:%M:%S 2>/dev/null || date -r "$2" +%Y-%m-%dT%H:%M:%S),$RUN_ID,$POLICY,$DATASET,$FRAC_FMT,$N_DEMOS,$STEPS,$BATCH_SIZE,$SEED,$DEV,$HOURS,$OUT" >> "$RES/il_runs.csv"
@@ -80,7 +80,9 @@ fi
 
 START=$(date +%s)
 echo "$START $START $GPU" > "$OPEN"
-( while sleep 60 && kill -0 $$ 2>/dev/null; do echo "$START $(date +%s) $GPU" > "$OPEN"; done ) &
+# Its output goes to /dev/null: otherwise its `sleep` keeps the script's stdout open after the script
+# ends, and a reader on a pipe (Colab's `!bash`, subprocess.run) waits up to a minute for it.
+( while sleep 60 && kill -0 $$ 2>/dev/null; do echo "$START $(date +%s) $GPU" > "$OPEN"; done ) >/dev/null 2>&1 &
 HEARTBEAT=$!
 finish() {
   kill "$HEARTBEAT" 2>/dev/null || true
@@ -103,9 +105,9 @@ elif compgen -G "$OUT/checkpoints/[0-9]*/COMPLETE" > /dev/null; then
 fi
 if [[ -n "$CKPT" ]]; then
   echo "   resuming from $CKPT"
-  $PY -m pushtbench.lerobot_train --config_path="$CKPT/pretrained_model/train_config.json" --resume=true "$@"
+  "$PY" -m pushtbench.lerobot_train --config_path="$CKPT/pretrained_model/train_config.json" --resume=true "$@"
 else
-  $PY -m pushtbench.lerobot_train \
+  "$PY" -m pushtbench.lerobot_train \
     "${POLICY_ARGS[@]}" \
     --policy.push_to_hub=false \
     --dataset.repo_id="$DATASET" \
