@@ -201,6 +201,10 @@ def main(argv=None) -> None:
     ap.add_argument("--train-hours", default="", help="wall-clock training hours")
     ap.add_argument("--train-device", default="", help="where it was trained, e.g. 'cuda:Tesla T4'")
     ap.add_argument("--notes", default="")
+    ap.add_argument("--config-path", default="", help="config file the run was trained from")
+    ap.add_argument("--dataset-repo", default="", help="Hub dataset of the demos, e.g. lerobot/pusht_keypoints")
+    ap.add_argument("--dataset-revision", default="", help="commit SHA of that dataset")
+    ap.add_argument("--wandb-run-id", default="", help="W&B run of the training")
     ap.add_argument("--n-episodes", type=int, default=N_EVAL_EPISODES)
     ap.add_argument("--gifs", action="store_true", help="save first success and failure GIFs")
     ap.add_argument("--gif-prefix", help="default: --method")
@@ -229,6 +233,10 @@ def main(argv=None) -> None:
         "device": args.train_device,
         "checkpoint": args.path or "",
         "notes": args.notes,
+        "config_path": rel(args.config_path) if args.config_path else "",
+        "dataset_repo": args.dataset_repo,
+        "dataset_revision": args.dataset_revision,
+        "wandb_run_id": args.wandb_run_id,
     }
     gif_prefix = (args.gif_prefix or args.method) if args.gifs else None
     if args.no_log:

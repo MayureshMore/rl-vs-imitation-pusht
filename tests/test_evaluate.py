@@ -98,3 +98,81 @@ def test_old_single_file_is_warned_about(isolated_results):
     old.write_text("run_id\nsac_s0\n")
     with pytest.warns(UserWarning, match="old single-file layout"):
         load_evals()
+
+
+def test_old_results_file_gets_new_header(isolated_results):
+    """A run's file written before columns were appended keeps working: header upgraded, old rows padded."""
+    path = Path(os.environ["PUSHTBENCH_RESULTS"]) / "evals" / "sac_s0.csv"
+    path.parent.mkdir(parents=True)
+    old = EVAL_COLUMNS[:23]
+    with path.open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(old)
+        w.writerow(["2026-01-01T00:00:00", "sac_s0"] + [""] * 21)
+    append_eval_row({"run_id": "sac_s0", "wandb_run_id": "abc"})
+    rows = list(csv.DictReader(path.open()))
+    assert list(rows[0]) == EVAL_COLUMNS
+    assert (rows[0]["timestamp"], rows[0]["wandb_run_id"]) == ("2026-01-01T00:00:00", "")
+    assert rows[1]["wandb_run_id"] == "abc"
+
+
+def test_foreign_header_is_refused(isolated_results):
+    path = Path(os.environ["PUSHTBENCH_RESULTS"]) / "evals" / "x.csv"
+    path.parent.mkdir(parents=True)
+    path.write_text("run_id,timestamp\n")
+    with pytest.raises(ValueError):
+        append_eval_row({"run_id": "x"})
+
+
+def test_cli_records_provenance(isolated_results):
+    from pushtbench.evaluate import main
+
+    main(
+        [
+            "--policy",
+            "random",
+            "--method",
+            "random",
+            "--run-id",
+            "random_s0",
+            "--n-episodes",
+            "1",
+            "--quiet",
+            "--config-path",
+            "configs/x.yaml",
+            "--dataset-repo",
+            "lerobot/pusht_keypoints",
+            "--dataset-revision",
+            "abc123",
+            "--wandb-run-id",
+            "run9",
+        ]
+    )
+    row = next(csv.DictReader((Path(os.environ["PUSHTBENCH_RESULTS"]) / "evals" / "random_s0.csv").open()))
+    assert (row["config_path"], row["dataset_repo"], row["dataset_revision"], row["wandb_run_id"]) == (
+        "configs/x.yaml",
+        "lerobot/pusht_keypoints",
+        "abc123",
+        "run9",
+    )
+
+
+def test_eval_il_reads_provenance_from_train_config(tmp_path, monkeypatch):
+    import importlib.util
+    import json
+
+    spec = importlib.util.spec_from_file_location("eval_il", REPO_ROOT / "scripts" / "eval_il.py")
+    eval_il = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(eval_il)
+    monkeypatch.setattr(eval_il, "hf_dataset_revision", lambda repo, rev: f"sha-of-{repo}@{rev}")
+    cfg = tmp_path / "train_config.json"
+    cfg.write_text(
+        json.dumps({"dataset": {"repo_id": "lerobot/pusht_keypoints", "revision": "v3.0"}, "wandb": {"run_id": "w1"}})
+    )
+    p = eval_il.provenance(cfg)
+    assert p == {
+        "config_path": str(cfg),
+        "dataset_repo": "lerobot/pusht_keypoints",
+        "dataset_revision": "sha-of-lerobot/pusht_keypoints@v3.0",
+        "wandb_run_id": "w1",
+    }

@@ -24,7 +24,7 @@ import torch
 from .envs import SHAPING_VARIANTS
 from .evaluate import VAL_SEED_START, evaluate_and_log, run_episodes, summary_line
 from .policies import SB3Policy
-from .results import Stopwatch, append_eval_row, rel, results_dir, run_dir, write_json
+from .results import Stopwatch, append_eval_row, rel, results_dir, run_dir, wandb_run_id, write_json
 from .rl import build_model, load_config, make_vec, run_meta
 from .tracking import finish_wandb, init_wandb, log_wandb
 from .ucb import UCB1
@@ -173,12 +173,14 @@ def main(argv=None) -> None:
             continue
         learners[arm].save(out / f"{arm}.zip")
         meta = run_meta(f"{run_id}_{arm}", f"{args.mode}_arm", "bandit", args.seed, notes=arm)
+        meta.update(config_path=rel(args.config), wandb_run_id=wandb_run_id(run))
         meta.update(env_steps=steps[arm], train_hours=round(watches[arm].hours, 5), checkpoint=rel(out / f"{arm}.zip"))
         res = evaluate_and_log(SB3Policy(learners[arm]), meta, n_episodes=args.test_episodes)
         final[arm] = res
         print(f"[{run_id}] test {arm:<11} ({steps[arm]:,} steps): {summary_line(res)}")
     # The method's own row: the selected arm, charged with the whole budget.
     meta = run_meta(run_id, args.mode, "bandit", args.seed, notes=f"selected={selected}")
+    meta.update(config_path=rel(args.config), wandb_run_id=wandb_run_id(run))
     meta.update(env_steps=budget, train_hours=round(total_hours, 5), checkpoint=rel(out / f"{selected}.zip"))
     res = final[selected]
     append_eval_row(

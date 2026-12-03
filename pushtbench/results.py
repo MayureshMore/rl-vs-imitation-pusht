@@ -99,7 +99,27 @@ EVAL_COLUMNS = [
     "checkpoint",
     "git_commit",
     "notes",
+    # provenance (SP-2, #16); "" when it doesn't apply, e.g. no dataset for pure RL
+    "config_path",  # config file the run was trained from
+    "dataset_repo",  # Hugging Face dataset the demos came from
+    "dataset_revision",  # commit SHA of that dataset on the Hub
+    "wandb_run_id",
 ]
+
+
+def hf_dataset_revision(repo_id: str, revision: str | None = None) -> str:
+    """Commit SHA of a Hub dataset at `revision` (default: main), from the local HF cache.
+
+    huggingface_hub keeps each download under `.../snapshots/<commit sha>/`, so the folder name is
+    the exact revision the data was read from. Only `meta/` is fetched (small, usually cached).
+    """
+    from huggingface_hub import snapshot_download
+
+    return Path(snapshot_download(repo_id, repo_type="dataset", revision=revision, allow_patterns=["meta/*"])).name
+
+
+def wandb_run_id(run) -> str:
+    return getattr(run, "id", "") or ""
 
 
 def wilson_interval(successes: int, n: int, z: float = 1.96) -> tuple[float, float]:
@@ -152,12 +172,33 @@ def append_eval_row(row: dict, path: Path | None = None) -> None:
     full = {k: row.get(k, "") for k in EVAL_COLUMNS}
     full["timestamp"] = full["timestamp"] or time.strftime("%Y-%m-%dT%H:%M:%S")
     full["git_commit"] = full["git_commit"] or git_commit()
+    if path.exists():
+        _upgrade_header(path)
     new_file = not path.exists()
     with path.open("a", newline="") as f:
         w = csv.DictWriter(f, fieldnames=EVAL_COLUMNS)
         if new_file:
             w.writeheader()
         w.writerow(full)
+
+
+def _upgrade_header(path: Path) -> None:
+    """A run's file written before columns were appended gets the new header, old rows padded with "".
+
+    Without this, a new row would have more fields than the file's header.
+    """
+    with path.open(newline="") as f:
+        rows = list(csv.reader(f))
+    header = rows[0] if rows else []
+    if header == EVAL_COLUMNS:
+        return
+    if header != EVAL_COLUMNS[: len(header)]:
+        raise ValueError(f"{path}: header is not a prefix of EVAL_COLUMNS; columns are append-only")
+    pad = [""] * (len(EVAL_COLUMNS) - len(header))
+    with path.open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(EVAL_COLUMNS)
+        w.writerows(r + pad for r in rows[1:])
 
 
 def write_json(obj: dict, path: Path) -> None:

@@ -26,9 +26,9 @@ import time
 import torch
 from stable_baselines3.common.callbacks import CallbackList
 
-from .demos import episodes_for_frac, load_bc_pairs, load_demo_transitions
+from .demos import KEYPOINTS_REPO, episodes_for_frac, load_bc_pairs, load_demo_transitions
 from .envs import SHAPING_VARIANTS, demo_rewards
-from .results import Stopwatch, run_dir, write_json
+from .results import Stopwatch, hf_dataset_revision, rel, run_dir, wandb_run_id, write_json
 from .rl import (
     DemoMixReplayBuffer,
     FreezeActor,
@@ -154,6 +154,13 @@ def main(argv=None) -> None:
         n_demos=n_demos,
         demo_frac=args.demo_frac if uses_demos else "",
         notes=f"shaping={args.shaping}",
+    )
+    configs = [args.config or f"configs/rl/{args.algo}.yaml"] + ([args.hybrid_config] if uses_demos else [])
+    meta.update(
+        config_path=";".join(rel(c) for c in configs),
+        dataset_repo=KEYPOINTS_REPO if uses_demos else "",
+        dataset_revision=hf_dataset_revision(KEYPOINTS_REPO) if uses_demos else "",
+        wandb_run_id=wandb_run_id(run),
     )
     evaluator = PeriodicEval(eval_every, meta, out, sw, wandb_run=run, n_episodes=args.eval_episodes)
     callbacks = [evaluator]

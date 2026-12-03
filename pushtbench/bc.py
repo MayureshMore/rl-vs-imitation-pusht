@@ -89,10 +89,10 @@ def load_bc(path) -> BCNet:
 
 
 def main(argv=None) -> None:
-    from .demos import episodes_for_frac, load_bc_pairs
+    from .demos import KEYPOINTS_REPO, episodes_for_frac, load_bc_pairs
     from .evaluate import evaluate_and_log, summary_line
     from .policies import BCPolicy
-    from .results import Stopwatch, device_name, run_dir
+    from .results import Stopwatch, device_name, hf_dataset_revision, run_dir, wandb_run_id
     from .tracking import finish_wandb, init_wandb, log_wandb
 
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -131,6 +131,10 @@ def main(argv=None) -> None:
         "train_hours": round(sw.hours, 5),
         "device": device_name("cpu"),
         "checkpoint": str(out / "bc.pt"),
+        "config_path": "",  # BC has no config file: its settings are CLI args, logged to W&B
+        "dataset_repo": KEYPOINTS_REPO,
+        "dataset_revision": hf_dataset_revision(KEYPOINTS_REPO),
+        "wandb_run_id": wandb_run_id(run),
     }
     res = evaluate_and_log(BCPolicy(net), meta, n_episodes=args.n_episodes)
     log_wandb(
