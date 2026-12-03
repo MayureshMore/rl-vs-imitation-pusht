@@ -11,6 +11,7 @@
 #   steps:      gradient steps (default $IL_STEPS or 50000). The same for every fraction.
 #
 # Env vars: SEED (0), BATCH_SIZE (64), DEVICE (auto), WANDB_MODE (online), NUM_WORKERS (4),
+#           PUSHTBENCH_INITIALS (W&B run name; required unless WANDB_MODE=disabled),
 #           VIDEO_BACKEND (pyav, as the pretrained model; torchcodec needs a system FFmpeg).
 # Calls pushtbench.lerobot_train = lerobot-train + a fix for training on a subset of episodes.
 # Runs again with the same arguments resume from the last checkpoint (Colab disconnects).
@@ -51,6 +52,11 @@ esac
 if [[ -n "${DEVICE:-}" ]]; then POLICY_ARGS+=(--policy.device="$DEVICE"); fi
 
 RUN_ID="${POLICY}_f${FRAC_FMT}_s${SEED}"
+# W&B run name per team rule <initials>-<experiment>-s<seed> (pushtbench/tracking.py does the same).
+if [[ "${WANDB_MODE:-online}" != disabled && -z "${PUSHTBENCH_INITIALS:-}" ]]; then
+  echo "set PUSHTBENCH_INITIALS (mm, zp or sp) for the W&B run name" >&2; exit 2
+fi
+WANDB_NAME="$(echo "${PUSHTBENCH_INITIALS:-xx}" | tr '[:upper:]' '[:lower:]')-${POLICY}_f${FRAC_FMT}-s${SEED}"
 OUT="${PUSHTBENCH_OUTPUTS:-outputs}/il/$RUN_ID"
 RES="${PUSHTBENCH_RESULTS:-results}"
 SAVE_FREQ=$(( STEPS / 4 ))   # 4 checkpoints -> success vs training steps
@@ -71,7 +77,7 @@ else
     --dataset.episodes="$EPISODES" \
     --dataset.video_backend="${VIDEO_BACKEND:-pyav}" \
     --output_dir="$OUT" \
-    --job_name="$RUN_ID" \
+    --job_name="$WANDB_NAME" \
     --seed="$SEED" \
     --steps="$STEPS" \
     --batch_size="$BATCH_SIZE" \

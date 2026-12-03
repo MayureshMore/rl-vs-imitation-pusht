@@ -24,7 +24,9 @@ steps (**TODO(measure)** CPU-hours) to reach **TODO(measure)%**.
 
 | | Link |
 |---|---|
-| Training curves (every run) | _W&B project link_ |
+| Training curves, RL (MM) | _TODO(link): `https://wandb.ai/<MM's W&B entity>/rl-vs-imitation-pusht`_ |
+| Training curves, imitation (ZP) | _TODO(link): `https://wandb.ai/<ZP's W&B entity>/rl-vs-imitation-pusht`_ |
+| Training curves, evaluation (SP) | _TODO(link): `https://wandb.ai/<SP's W&B entity>/rl-vs-imitation-pusht`_ |
 | Results table | [results/SUMMARY.md](results/SUMMARY.md) |
 | Every evaluation, one row each | [results/evals.csv](results/evals.csv) |
 | Per-episode results | [results/eval_details/](results/eval_details) |
