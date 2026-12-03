@@ -122,3 +122,22 @@ entry that says why. Owner: the lead (MM).
   seeds at 2M would take about 5 hours (from 2.4 train hours per 1M).
 - Consequence: SAC is reported at 1M env steps. The RL write-up (MM-8, #23) says SAC was not
   tested past 1M and that its reward was still rising slowly there.
+
+## 2026-12-03: PPO budget, 5M env steps per seed with `ent_coef: 0.0`
+- D1 covers SAC only, so PPO's budget had no entry. This one records it after the runs (MM-4, #5),
+  from what the repo has.
+- Setting: `configs/rl/ppo.yaml` has `total_timesteps: 5_000_000` (8 envs, eval every 250k) and
+  `ent_coef: 0.0`, both since the first version of the repo (`268c657`, 2026-11-29). `ppo_s0..s2`
+  and `ppo_reach_goal_s0..s2` ran with it unchanged.
+- Why 5M: the only recorded reason is the config's comment: PPO is on-policy, so it gets a bigger
+  env-step budget than SAC, and the plots compare both on the same env-steps axis. Not recorded:
+  why 5M rather than another multiple of SAC's 1M. No timing run set it, the way MM-2 set D1.
+- Cost, measured afterwards (NOTES.md, 2026-12-01, PPO): 0.54-0.56 train hours per seed (0.62
+  with `reach_goal`), against SAC's 2.41-2.47 for 1M (D1).
+- `ent_coef: 0.0` is SB3's default for PPO: no entropy bonus. No other reason for it is recorded.
+  It matters for the result: the action spread falls from 0.60 to 0.04 / 0.10 / 0.05 (0.02 with
+  `reach_goal`) with 0/50 at every checkpoint. `docs/failure_analysis.md` calls the collapse a
+  hypothesis, and an entropy bonus is the first fix it lists.
+- Decision: PPO is reported at 5M env steps with `ent_coef: 0.0`. No more PPO runs unless D3 keeps
+  PPO (fourth in the cut order). An entropy-bonus run or a bigger budget would be a new entry, with
+  all seeds run alike.

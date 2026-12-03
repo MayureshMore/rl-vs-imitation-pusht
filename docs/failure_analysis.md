@@ -59,6 +59,38 @@ numbers.
   90% coverage), so the success bonus can't come from them either. #43 lets `--demo-buffer` run
   with `--shaping env_success`.
 
+### PPO doesn't learn in 5M env steps (MM, MM-4 #5): not fixed
+
+- **Symptom.** PPO, 3 seeds x 5M env steps (`ppo_s0..s2`, commit `7691ee7`,
+  `configs/rl/ppo.yaml`): 0/50 success at every checkpoint, and average max reward at 5M of 0.058 /
+  0.093 / 0.061, where the untrained policy starts at 0.060. At 5M, 22-24 of the 50 test episodes
+  never score any reward, the same as the untrained policy (24). Plot: `plots/ppo_exploration.png`
+  (`scripts/plot_exploration.py`).
+- **Cause (hypothesis).** The env's reward is 0 until the T overlaps the goal, and PPO's
+  exploration dies before it gets there: the policy's action spread (`train/std`) falls from 0.60
+  to 0.04 / 0.10 / 0.05 over the run, with no entropy bonus (`ent_coef: 0.0`). SAC, which tunes its
+  entropy (`ent_coef: auto`), reaches about 80% coverage on the same reward.
+- **Checked first: not an evaluation bug.** For `ppo_reach_goal_s0`'s final model on seeds
+  1000-1009, the shared evaluator and the training env give the same returns (17.9 both).
+- **Fix tried: `reach_goal` shaping**, which pays every step for the agent nearing the T and the T
+  nearing the goal (`ppo_reach_goal_s0..s2`, same commit, config, seeds and budget):
+
+  | seed | PPO success | `reach_goal` success | PPO avg max reward | `reach_goal` avg max reward | first training success (PPO / `reach_goal`) |
+  |---|---|---|---|---|---|
+  | 0 | 0/50 (0-7%) | 0/50 (0-7%) | 0.06 | 0.06 | never / never |
+  | 1 | 0/50 (0-7%) | 0/50 (0-7%) | 0.09 | 0.06 | never / never |
+  | 2 | 0/50 (0-7%) | 0/50 (0-7%) | 0.06 | 0.06 | never / never |
+  | mean | 0.0% | 0.0% | 0.07 | 0.06 | |
+
+  (`python scripts/compare_shaping.py --base ppo --variant ppo_reach_goal`.)
+- **What it showed.** No change at test time, and the action spread fell faster (to 0.02). So a
+  denser reward alone doesn't keep PPO exploring here; the hypothesis about the missing signal
+  isn't confirmed. Its training curve did rise (`rollout/ep_rew_mean` 24 to 41), but that was the
+  shaped return, logged by a second Monitor that SB3's `make_vec_env` adds (fixed in #44).
+- **Next fixes to try** (only if D3 keeps PPO; it is fourth in the cut order): an entropy bonus,
+  or BC initialisation (`--algo ppo --bc-init`), which starts PPO from a policy that already moves
+  the T.
+
 ## Watch list for the training runs
 
 Things the setup makes likely. Check each one; keep the ones that happen.
@@ -66,7 +98,7 @@ Things the setup makes likely. Check each one; keep the ones that happen.
 | Watch for | Why it might happen | How to spot it | Fix to try |
 |---|---|---|---|
 | RL hovers near the goal and never crosses 95% (**seen in SAC**, see above; `env_success` alone did not fix it) | The env pays up to 1 per step and ends the episode on success. With gamma = 0.99, hovering at 94% is worth ~94 forever, finishing is worth 1. Finishing is *penalised* | `avg_max_reward` near 0.9-1.0 while success stays low; long episodes | the `env_success` variant: a terminal bonus of 1/(1-gamma) |
-| Seeds that never learn | the reward is 0 until the T overlaps the goal; random pushing rarely gets it there | flat 0 success and `avg_max_reward` for one seed while others rise | report it (that's why there are 3 seeds); shaping arms |
+| Seeds that never learn (**seen in PPO, all 3 seeds**, see above) | the reward is 0 until the T overlaps the goal; random pushing rarely gets it there | flat 0 success and `avg_max_reward` for one seed while others rise | report it (that's why there are 3 seeds); shaping arms |
 | Reward hacking under shaping | the reach term pays for being near the T, not for pushing it | shaped return rises, env success doesn't; GIF shows the agent hugging the T | lower `reach_weight`; the bandit should drop that arm |
 | BC-initialised SAC forgets the demos | a random critic drags the actor off the BC policy in the first updates | success at step 0 (BC alone) higher than after 50k steps | `critic_warmup_steps` (actor frozen); raise it if needed |
 | BC averages two ways around the T | MSE regression on multimodal demos | BC agent drives into the T's corner; Diffusion Policy goes around | that's the point of Diffusion Policy; show both GIFs |
@@ -91,8 +123,10 @@ Things the setup makes likely. Check each one; keep the ones that happen.
   teaches it the last few percent (entry above). GIF: TODO(measure), `scripts/make_gifs.py`.
 
 ### PPO
-- Most common failure:
-- Why:
+- Most common failure: never moves the T onto the goal; 0/50 at every checkpoint for all 3
+  seeds, with and without `reach_goal` shaping.
+- Why: its exploration collapses (action spread 0.60 to 0.02-0.10) before it finds the reward
+  (entry above). GIF: TODO(measure), `scripts/make_gifs.py`.
 
 ### Hybrid
 - Most common failure:
