@@ -2,6 +2,44 @@
 
 Updated at the end of every session: done, next, blockers, who drove. Newest at the top.
 
+## 2026-11-30 (driver: ZP): ZP-2 regression test for the subset sampler fix
+
+**Done**
+- `tests/test_lerobot_train.py`: a fake subset dataset with LeRobot's `_absolute_to_relative_idx`
+  map, so CI needs no download. Checks every index is in range for several subsets, the frames are
+  the same ones relabelled (last frames still dropped), the unpatched 0.4.4 sampler goes out of
+  range, nothing changes with all episodes, and `patch()` swaps the sampler in.
+- Upstream decision in docs/decisions.md: LeRobot fixed this in v0.6.0, so nothing to report; we
+  keep the patch on 0.4.4.
+
+**Next**
+- ZP-1 (#9): rerun `scripts/check_demos.py` and commit `results/demo_check.json`.
+- ZP-3 (#11): GPU timing and the pretrained reproduction on Colab.
+
+## 2026-11-30 (driver: MM): repo public, `main` protected
+
+**Done**
+- Repo made public; `main` now protected by GitHub (PRs only, 1 approval, CI `lint` + `test`,
+  no force-push or deletion, admins included). gitleaks found no secrets in the full history.
+
+**Next**
+- Unchanged: ZP and SP review #21, #22 and #29; MM merges them in that order. GitHub now
+  blocks #21 until it has an approval.
+
+## 2026-11-29, third session (driver: MM): plan v2
+
+**Done**
+- docs/plan.md v2 approved: about 12 sessions per person over W0-W3, priorities P0-P2, decision
+  points D1-D3, cut order, compute plan, review rotation. PLAN.md commands tagged by owner.
+- GitHub: labels P0/P1/P2; new issues #23-#28; #1-#20 rewritten to match v2.
+
+**Next**
+- ZP and SP: accept the invite; MM assigns #9-#20 and #24-#28 to them.
+- W0 tasks in docs/plan.md section 4.
+
+**Blockers**
+- Reviews of #21, #22 and this PR wait on the invites.
+
 ## 2026-11-29, second session (driver: MM): MM-1 interfaces (#2)
 
 **Done**

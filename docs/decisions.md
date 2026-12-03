@@ -57,6 +57,22 @@ entry that says why. Owner: the lead (MM).
 - W&B: project `rl-vs-imitation-pusht` in each person's own entity (`WANDB_ENTITY` empty) until
   `<wandb-team>` exists.
 
+## 2026-11-30: repo public, `main` protected by GitHub
+- The repo is public, because on the free plan GitHub only protects branches of public repos.
+  This replaces "private until there are real results" in the entry above.
+- `main`: changes only through PRs; 1 approving review, and a new push dismisses old approvals;
+  CI `lint` and `test` must pass on a branch that is up to date with `main`; no force-push or
+  deletion. Admins are included, so the lead's PRs need an approval too.
+- Before the switch, gitleaks scanned all 17 commits on every branch: no secrets. Issues, PRs and
+  the team's GitHub handles are now visible to anyone.
+
+## 2026-11-29: plan v2
+- docs/plan.md v2 replaces v1: same workstreams, interfaces and milestones; tasks rebalanced to about
+  12 sessions per person, ordered by week (W0-W3), with priorities P0/P1/P2, decision points
+  D1-D3 and a cut order (ACT → images at fractions → the 50% fraction → PPO → UCB → one hybrid).
+  P0 is never cut. Six new issues (#23-#28); #1-#20 rewritten to match.
+- Reviews rotate: MM's PRs → ZP, ZP's → SP, SP's → MM.
+
 ## 2026-11-29: interfaces frozen
 - docs/plan.md section 2 is frozen and pinned by `tests/test_interfaces.py` (MM-1, #2). A change
   to one of them updates that section and the test in the same PR, reviewed by every workstream
@@ -68,3 +84,13 @@ entry that says why. Owner: the lead (MM).
 - `docs/plan.md` approved by the lead: milestones M0-M5, the workstream interfaces in its section 2
   and the task list in its section 3. Interfaces are frozen by the MM-1 PR; changing one after that
   needs a PR reviewed by every workstream that uses it.
+
+## 2026-11-30: LeRobot subset sampler fix stays local, not reported upstream (ZP-2, #10)
+- The bug (`EpisodeAwareSampler` yields full-dataset frame indices when `--dataset.episodes`
+  loads a subset) is already fixed upstream: from LeRobot v0.6.0 (huggingface/lerobot#3824) the
+  sampler takes an `absolute_to_relative_idx` map and `lerobot_train.py` passes the dataset's
+  map. v0.4.4, v0.5.0 and v0.5.1 still have the bug. So there is nothing new to report.
+- We stay on the pinned 0.4.4 with `pushtbench.lerobot_train`'s patch; upgrading mid-project
+  would change the training code under the runs being compared.
+- `tests/test_lerobot_train.py` pins the fix and also checks that the unpatched 0.4.4 sampler
+  still goes out of range. If that check starts failing after an upgrade, drop the patch.
