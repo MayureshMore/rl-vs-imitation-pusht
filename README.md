@@ -85,32 +85,41 @@ Each entry names the workstream owner who hit it. Setting up (MM; details in
   position, then the angle, and pymunk rotates about the centre of gravity, so the T landed up to
   90 px off. Solving for the position to pass made every demo replay match the dataset to < 1 px.
 
-Training runs (RL, MM; every number below comes from the scripts named in
-[docs/failure_analysis.md](docs/failure_analysis.md), where each entry has its table and plot):
+Training runs (RL, MM). Results stay `TODO(measure)` until the RL rows are in `results/`; each one
+names the script that prints it. Numbers read from the TensorBoard logs or one-off checks (action
+spread, entropy weight, critic loss, logged return) won't be in `results/`, so they stay in
+[docs/failure_analysis.md](docs/failure_analysis.md), next to each entry's table and plot:
 
-- **SAC holds the T just under the success bar.** Three seeds of 1M env steps end at 0/50 each,
-  with an average max reward of 0.67 / 0.83 / 0.83: SAC pushes the T most of the way early and then
-  holds it. My first guess was the incentive (with gamma = 0.99, hovering at 80% coverage is worth
-  about 80 and finishing about 1), so I added a success bonus of 1/(1-gamma). Mean success went from
-  0% to 2%, because SAC rarely succeeds during training and the bonus only pays on a success: one
-  seed never succeeded in 1M steps and its runs matched plain SAC to float rounding. So the
-  bottleneck is reaching the bar, not the incentive; not fixed.
-- **PPO never found the reward.** Three seeds of 5M env steps stay at 0/50, and their test coverage
-  stays where the untrained policy starts (average max reward 0.06). Its action spread falls from
-  0.60 to 0.04-0.10 with no entropy bonus, before the T reaches the goal in most episodes. Shaping
-  that pays for progress every step (`reach_goal`) changed nothing; not fixed.
-- **BC then SAC threw away the BC policy.** BC alone scores 2-3/50, better than any final plain-SAC
-  run; within 50k steps of SAC every seed falls to 0.05. "BC alone" here is SAC's own actor trained
-  by BC, a different network from ZP's BC baseline (`pushtbench.bc`); ZP's imitation write-up
-  (ZP-8) explains the difference. While the actor was frozen for the critic
-  warmup, SAC's automatic entropy tuning raised its weight from about 1.4 to 350-410 and the critic
-  loss exploded. Holding the weight during the warmup stops the blowup (critic loss peak 694,500
-  down to 132) but not the drift; the next fix to try is a BC term in the actor's loss.
+- **SAC holds the T just under the success bar.** Three seeds of 1M env steps end at TODO(measure)
+  success, with an average max reward of TODO(measure) per seed (`python scripts/compare_shaping.py`
+  prints both): SAC pushes the T most of the way early and then holds it (`plots/sac_hover.png`).
+  My first guess was the incentive (with gamma = 0.99, hovering at 80% coverage is worth about 80
+  and finishing about 1), so I added a success bonus of 1/(1-gamma). Mean success went from
+  TODO(measure) to TODO(measure) (same script), because SAC rarely succeeds during training and the
+  bonus only pays on a success: a seed that never succeeded in training matched plain SAC to float
+  rounding (the script's first-training-success column). So the bottleneck is reaching the bar, not
+  the incentive; not fixed.
+- **PPO never found the reward.** Three seeds of 5M env steps end at TODO(measure) success
+  (`python scripts/compare_shaping.py --base ppo --variant ppo_reach_goal`), and their test
+  coverage stays where the untrained policy starts (average max reward TODO(measure) at step 0 and
+  at 5M; `python scripts/plot_exploration.py` prints both). Its action spread collapses with no
+  entropy bonus (`ent_coef: 0.0`), before the T reaches the goal in most episodes
+  (`plots/ppo_exploration.png`). Shaping that pays for progress every step (`reach_goal`) changed
+  nothing; not fixed.
+- **BC then SAC threw away the BC policy.** BC alone scores TODO(measure) (the step-0 rows of
+  `hybrid_bc_sac_f1.00_s*`), better than any final plain-SAC run; within 50k steps of SAC every seed
+  falls to an average max reward of TODO(measure) and stays there (`scripts/plot_exploration.py`,
+  `plots/hybrids_exploration.png`). "BC alone" here is SAC's own actor trained by BC, a different
+  network from ZP's BC baseline (`pushtbench.bc`); ZP's imitation write-up (ZP-8) explains the
+  difference. While the actor was frozen for the critic warmup, SAC's automatic entropy tuning kept
+  raising its weight and the critic loss exploded. Holding the weight during the warmup stops the
+  blowup but not the drift (the critic-loss peaks before and after are in the failure entry's
+  table); the next fix to try is a BC term in the actor's loss.
 - **The training curves showed the wrong return.** With reward shaping, PPO's `rollout/ep_rew_mean`
-  rose from 24 to 41 while the test return stayed at 17.9. The evaluator gave exactly the training
-  env's returns, so the bug was in the logging: SB3's `make_vec_env` adds a second Monitor outside
-  the shaping wrapper, which logged the shaped return. Building the vector env without it fixed the
-  log; a test checks that training itself is unchanged, step for step.
+  kept rising while its test coverage stayed flat (NOTES.md, 2026-12-01, PPO). The evaluator gave
+  exactly the training env's returns, so the bug was in the logging: SB3's `make_vec_env` adds a
+  second Monitor outside the shaping wrapper, which logged the shaped return. Building the vector
+  env without it fixed the log; a test checks that training itself is unchanged, step for step.
 
 ## What's in the demos
 
@@ -121,10 +130,12 @@ goal covered), only **7 of 206 demos (3.4%) succeed**. People stopped at about 9
 teachers. Details and the check script: [docs/demo_data.md](docs/demo_data.md).
 
 The demos also never show a finish to an RL agent: in `lerobot/pusht_keypoints`, `next.success`
-is never true and the largest step reward is 0.949, so none of the 25,444 demo transitions is a
-success (the 7 demos above cross the bar only on their final action, which has no recorded next
-state). Putting demos in every SAC batch made SAC reach its own 1M-step coverage before 400k steps,
-but not finish more often (MM, NOTES.md 2026-12-01).
+is never true (`dataset_success_flags` in `results/demo_check.json`, from `scripts/check_demos.py`)
+and the dataset's reward never reaches 1, so none of the demo transitions is a success (the demos
+above that pass 95% only do so on their final action, which has no recorded next state). Putting
+demos in every SAC batch made SAC reach its own 1M-step coverage after TODO(measure) env steps
+(the `sac_demo_buffer_f1.00_s*` and `sac_s*` rows in `results/`), but not finish more often (MM,
+NOTES.md 2026-12-01).
 
 ## Setup
 
