@@ -98,6 +98,12 @@ numbers.
   0.355), better than any final pure-SAC run. Within 50k steps of RL every seed falls to about
   0.05 and stays there to 1M, with 0/50 at every checkpoint after step 0. Plot:
   `plots/hybrids_exploration.png`.
+- **"BC alone" is not ZP's BC baseline.** Here it is SAC's own actor trained by BC (MSE on its
+  squashed Gaussian mean plus a small likelihood term, `bc_pretrain_sb3`) on all 206 demos for 20k
+  steps. ZP's `pushtbench.bc` MLP (tanh output, MSE), with the same demos, steps, batch size and
+  learning rate, scored 7/50 (average max reward 0.507) at seed 0 (#33). They are different
+  networks and their 95% intervals overlap, so it isn't a bug; ZP's imitation write-up (ZP-8, #25)
+  explains the difference.
 - **First cause found: the entropy weight runs away during the warmup.** The actor is frozen for the
   first 20k env steps while the critic learns (`critic_warmup_steps`). BC leaves the actor with a
   narrow spread, below SAC's target entropy, and a frozen actor can't widen it, so SAC's automatic
