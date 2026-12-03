@@ -2,11 +2,13 @@
 
     python scripts/plot_exploration.py                              # ppo, ppo_reach_goal
     python scripts/plot_exploration.py --methods ppo --out plots/ppo_only.png
+    python scripts/plot_exploration.py --methods sac sac_demo_buffer hybrid_bc_sac --tag train/ent_coef --logy
 
 Two panels, one line per seed, one color per method:
 
-  1. the policy's action standard deviation during training (`train/std`, logged by SB3 for PPO),
-     in the [-1, 1] action units (1.0 is a quarter of the workspace)
+  1. a TensorBoard scalar from training: by default the policy's action standard deviation
+     (`train/std`, logged by SB3 for PPO, in [-1, 1] action units); for SAC, `train/ent_coef`, the
+     entropy weight that tunes its exploration
   2. average max reward on the 50 test episodes vs env steps (1.0 = success)
 
 Reads the TensorBoard logs in outputs/<run_id>/tb/ (PUSHTBENCH_OUTPUTS moves them) and
@@ -60,6 +62,8 @@ def main() -> None:
     ap.add_argument("--methods", nargs="+", default=["ppo", "ppo_reach_goal"])
     ap.add_argument("--tag", default="train/std")
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--logy", action="store_true", help="log scale for the training scalar")
+    ap.add_argument("--title", default="Does exploration stop before the reward is found? (one line per seed)")
     args = ap.parse_args()
 
     evals = pd.read_csv(evals_csv()).dropna(subset=["env_steps"])
@@ -84,16 +88,25 @@ def main() -> None:
             )
     for ax in (ax_s, ax_r):
         style(ax)
-        ax.set_ylim(bottom=0)
-    ax_s.set_ylabel(f"{args.tag} (action units, [-1, 1])", color=INK, fontsize=9)
-    ax_s.set_title("Exploration: the policy's action spread", color=INK, fontsize=10, loc="left")
+    if args.logy:
+        ax_s.set_yscale("log")
+    else:
+        ax_s.set_ylim(bottom=0)
+    is_std = args.tag == "train/std"
+    ax_s.set_ylabel(f"{args.tag}" + (" (action units, [-1, 1])" if is_std else ""), color=INK, fontsize=9)
+    ax_s.set_title(
+        "Exploration: " + ("the policy's action spread" if is_std else f"`{args.tag}` in training"),
+        color=INK,
+        fontsize=10,
+        loc="left",
+    )
     ax_r.set_ylabel("avg max reward, 50 test episodes", color=INK, fontsize=9)
     ax_r.set_title("Test coverage (1.0 = success)", color=INK, fontsize=10, loc="left")
     ax_r.set_ylim(0, 1.08)
     ax_r.axhline(1.0, color=INK, lw=1, ls="--")
     ax_s.legend(fontsize=8, frameon=False, labelcolor=INK)
     fig.suptitle(
-        "Does exploration stop before the reward is found? (one line per seed)",
+        args.title,
         color=INK,
         fontsize=11,
         x=0.01,

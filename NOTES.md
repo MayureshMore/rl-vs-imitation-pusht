@@ -19,6 +19,41 @@ Newest entries at the top. Write problems down while they happen, not afterwards
 
 ## Log
 
+### 2026-12-01, hybrids (driver: MM)
+- **What I did:** the two hybrids (MM-5, #6), 3 seeds each, all 206 demos:
+  `scripts/run_seeds.sh bc_sac train_rl --algo sac --bc-init --wandb offline` and
+  `scripts/run_seeds.sh sac_demos train_rl --algo sac --demo-buffer --wandb offline`, at commit
+  `7691ee7` (`main`), `configs/rl/sac.yaml` and `configs/hybrid.yaml` unchanged. Run IDs
+  `hybrid_bc_sac_f1.00_s0..s2` and `sac_demo_buffer_f1.00_s0..s2`; rows in `runs/hybrid/results`.
+- **Timing:** 6 processes in parallel, 11:49 to about 14:20. Train hours 2.39 / 2.41 / 2.38 (BC→SAC,
+  including 42 s of BC each) and 2.46 / 2.45 / 2.47 (demo buffer); CPU time 2.42 / 2.42 / 2.40 and
+  2.47 / 2.46 / 2.49 CPU-hours. Load average 3.1 at the start.
+- **Result at 1M env steps** (50 test episodes):
+
+  | | seed 0 | seed 1 | seed 2 |
+  |---|---|---|---|
+  | SAC + demos in every batch: success | 0/50 | 1/50 | 2/50 |
+  | SAC + demos in every batch: avg max reward | 0.881 | 0.887 | 0.860 |
+  | BC→SAC: success (BC alone, at step 0) | 0/50 (2/50) | 0/50 (3/50) | 0/50 (3/50) |
+  | BC→SAC: avg max reward (BC alone) | 0.052 (0.452) | 0.053 (0.379) | 0.052 (0.355) |
+  | plain SAC: avg max reward (success 0/50) | 0.666 | 0.832 | 0.835 |
+
+- **Finding: demos in every batch make SAC learn faster, not finish.** Mean average max reward at
+  equal env steps, demo buffer vs plain SAC: 0.597 vs 0.220 at 200k, 0.809 vs 0.497 at 400k, 0.876
+  vs 0.778 at 1M, for the same train hours. It passes plain SAC's 1M level before 400k. Its best
+  checkpoints reach 8 / 4 / 6% success, but at 1M it is still 0-2/50: the demos hold no successful
+  transition (entry above), so they show high coverage, not a finish.
+- **Finding: BC→SAC loses the BC policy.** BC alone does better than any final pure-SAC run (2-3/50,
+  0.36-0.45), but after RL every seed ends at 0.05, below the untrained policy (0.06). The entropy
+  weight ran away while the actor was frozen (peak 352 / 372 / 412 at 20k steps, critic loss peaks
+  0.3M-1.8M). Plot: `plots/hybrids_exploration.png` (`scripts/plot_exploration.py --tag
+  train/ent_coef --logy`). Failure entry in `docs/failure_analysis.md`.
+- **Fix tried (checks, not results):** single-seed 60k-step BC→SAC runs, 20 test episodes, outputs in
+  a scratch folder. Holding the weight during the warmup (#47) stops the blowup (critic loss peaks
+  at 132, not 694,500), but the actor still drifts once unfrozen (test coverage 0.47 at step 0,
+  0.06 at 30k). Starting the weight at 0.02, or adding demos to every batch, drifts the same way
+  (0.09 and 0.09 at 30k).
+
 ### 2026-12-01, UCB vs even split (driver: MM)
 - **What I did:** the reward-shaping bandit (MM-6, #7), 3 seeds per mode:
   `scripts/run_seeds.sh ucb run_ucb --mode ucb --wandb offline` and the same with `even`, at commit
