@@ -48,3 +48,5 @@ over the evaluation and results code listed above under MM.
 - 2026-12-01: `eval_pretrained.sh` loads `lerobot/diffusion_pusht` directly (the Hub checkpoint
   was converted upstream, and re-migrating it dropped its normalization stats); `LeRobotPolicy`
   now refuses a checkpoint without stats (SP-10, #11).
+- 2026-12-02: Why the policy beats its demos (SP-12): `scripts/demos_vs_rollouts.py` compares
+  demo and rollout lengths and success when cut at the demo lengths; finding in `docs/demo_data.md`.

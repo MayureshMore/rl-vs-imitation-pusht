@@ -1,0 +1,35 @@
+{
+  "cutoffs": {
+    "demo_median_length": 122,
+    "demo_max_length": 246
+  },
+  "demos": {
+    "n": 206,
+    "success_rate": 0.03398058252427184,
+    "length_median": 122.0,
+    "length_max": 246,
+    "max_reward_median": 0.9441151349850964,
+    "max_reward_median_of_failures": 0.9429192016503862,
+    "success_step_median": 147.0,
+    "success_rate_if_cut_at": {
+      "demo_median_length": 0.009708737864077669,
+      "demo_max_length": 0.03398058252427184
+    }
+  },
+  "rollouts": {
+    "pretrained_diffusion_keypoints": {
+      "details": "results/eval_details/pretrained_diffusion_keypoints__final.json",
+      "n": 50,
+      "success_rate": 0.8,
+      "length_median": 187.5,
+      "length_max": 300,
+      "max_reward_median": 1.0,
+      "max_reward_median_of_failures": 0.969066135566711,
+      "success_step_median": 174.5,
+      "success_rate_if_cut_at": {
+        "demo_median_length": 0.14,
+        "demo_max_length": 0.76
+      }
+    }
+  }
+}
