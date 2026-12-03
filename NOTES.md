@@ -29,6 +29,12 @@ Newest entries at the top. Write problems down while they happen, not afterwards
 - **Timing:** 6 processes in parallel, 09:40 to about 11:48. Train hours over all arms 2.08 / 2.11
   / 2.12 (UCB) and 2.00 / 2.07 / 2.00 (even); CPU time 2.12 / 2.15 / 2.16 and 2.07 / 2.13 / 2.07
   CPU-hours. Load average 3.6 at the start, 7.6 five minutes in.
+- **Load differs from the SAC timing:** these train hours come from 6 runs in parallel (load average
+  7.6), while SAC's (2026-11-30) come from 3 in parallel, the setup `docs/eval_protocol.md` asks
+  for (load average 1.8-2.8 at the start, 5.9 once a VM was running). The protocol times RL on an
+  otherwise idle machine, and this run wasn't. The equal-compute comparison (SP-5, SP-8) must say
+  the load differed wherever it puts UCB's train hours next to SAC's. Env steps (1M per run) don't
+  depend on load.
 - **Result** (test, 50 episodes; each method is its selected arm, charged the whole 1M budget):
 
   | | seed 0 | seed 1 | seed 2 |
