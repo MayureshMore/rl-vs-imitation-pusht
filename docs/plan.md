@@ -75,12 +75,14 @@ Implementations: `SB3Policy` (MM's models), `LeRobotPolicy`, `BCPolicy` (ZP's mo
 - `run_episodes(policy, n_episodes=50, seed_start=1000, gif_prefix=None, ...) -> dict` with
   `success_rate, success_ci_low, success_ci_high, avg_sum_reward, avg_max_reward, avg_ep_len, per_episode, gifs`.
 - `evaluate_and_log(policy, meta: dict, ...)`: runs the test protocol, appends one row to
-  `results/evals.csv`, writes `results/eval_details/<run_id>__<step>.json`, where `<step>` is the
+  `results/evals/<run_id>.csv`, writes `results/eval_details/<run_id>__<step>.json`, where `<step>` is the
   larger of `env_steps` and `train_steps` (`final` if neither is given).
 - `meta` keys = the columns below; unknown keys raise.
 
 ### 2.5 Result files (owner SP; columns are append-only)
-- `results/evals.csv`: `timestamp, run_id, method, family, seed, obs, n_demos, demo_frac, env_steps,
+- `results/evals/<run_id>.csv`: one file per run, one row per evaluation of that run, so branches
+  that add different runs never edit the same file (SP-7, #26). Readers combine them with
+  `pushtbench.results.load_evals()`. Columns: `timestamp, run_id, method, family, seed, obs, n_demos, demo_frac, env_steps,
   train_steps, train_hours, device, n_episodes, success_rate, success_ci_low, success_ci_high,
   avg_sum_reward, avg_max_reward, avg_ep_len, eval_seed_start, checkpoint, git_commit, notes`.
   To append (task SP-2): `config_path, dataset_repo, dataset_revision, wandb_run_id`.

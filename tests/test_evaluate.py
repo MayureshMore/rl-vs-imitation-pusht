@@ -35,7 +35,7 @@ def test_wilson_interval():
 def test_evaluate_and_log_writes_one_row(isolated_results):
     meta = {"run_id": "t", "method": "random", "family": "baseline", "obs": "keypoints"}
     evaluate_and_log(RandomPolicy(), meta, n_episodes=2)
-    path = Path(os.environ["PUSHTBENCH_RESULTS"]) / "evals.csv"
+    path = Path(os.environ["PUSHTBENCH_RESULTS"]) / "evals" / "t.csv"
     rows = list(csv.DictReader(path.open()))
     assert len(rows) == 1 and rows[0]["method"] == "random" and rows[0]["n_episodes"] == "2"
     assert list(rows[0]) == EVAL_COLUMNS
@@ -83,3 +83,18 @@ def test_checkpoint_without_norm_stats_is_refused():
     check_norm_stats(SimpleNamespace(steps=[with_stats, identity]))
     with pytest.raises(ValueError, match="no normalization stats"):
         check_norm_stats(SimpleNamespace(steps=[without]), path="x")
+
+
+def test_row_without_run_id_is_refused():
+    with pytest.raises(ValueError, match="run_id"):
+        append_eval_row({"method": "random"})
+
+
+def test_old_single_file_is_warned_about(isolated_results):
+    from pushtbench.results import load_evals
+
+    old = Path(os.environ["PUSHTBENCH_RESULTS"]) / "evals.csv"
+    old.parent.mkdir(parents=True)
+    old.write_text("run_id\nsac_s0\n")
+    with pytest.warns(UserWarning, match="old single-file layout"):
+        load_evals()
