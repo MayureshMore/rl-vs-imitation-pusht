@@ -45,6 +45,8 @@ over the evaluation and results code listed above under MM.
 
 - 2026-11-30: Results JSON files end with a newline, so committed results pass lint; `rel()`
   writes repo-relative paths with forward slashes on every OS.
+- 2026-11-30: `device` names the CPU model (e.g. `cpu:Apple M4 Pro`), not just `cpu:arm` on Apple
+  Silicon; found by running the results pipeline on the first BC rows (SP-6, #20).
 - 2026-12-01: `eval_pretrained.sh` loads `lerobot/diffusion_pusht` directly (the Hub checkpoint
   was converted upstream, and re-migrating it dropped its normalization stats); `LeRobotPolicy`
   now refuses a checkpoint without stats (SP-10, #11).
