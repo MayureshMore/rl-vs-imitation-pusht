@@ -12,16 +12,19 @@ BC/demo-buffer hybrids, UCB reward-shaping bandit). Owns scope, `docs/decisions.
   workstreams:
   - RL: keypoint env wrappers, reward-shaping variants, SAC/PPO training with periodic evaluation,
     BC initialisation of SB3 actors, demo-mixing replay buffer, UCB1 allocator and runner.
-  - Imitation (now owned by ZP): demo loader and nested demo subsets, BC baseline, `train_il.sh`,
-    the LeRobot demo-subset sampler fix, checkpoint scoring, pretrained reproduction script, Colab
-    notebook, demo/simulator checks.
-  - Evaluation & results (now owned by SP): shared 50-episode evaluator, policy adapters, results
-    CSV and Wilson intervals, W&B helpers, plots and summary table, GIF script, seed runner.
+  - Imitation (owned by ZP until plan v3, now by SP; BC by ZP): demo loader and nested demo
+    subsets, BC baseline, `train_il.sh`, the LeRobot demo-subset sampler fix, checkpoint scoring,
+    pretrained reproduction script, Colab notebook, demo/simulator checks.
+  - Evaluation & results (now owned by SP; the GIF script by ZP): shared 50-episode evaluator,
+    policy adapters, results CSV and Wilson intervals, W&B helpers, plots and summary table, GIF
+    script, seed runner.
   - Tests for all of the above; team setup files and `docs/plan.md`.
   - Setup findings: demo replay and reward checks, `reset_to_state` offset, LeRobot subset bug,
     OpenCV/SDL conflict (NOTES.md, 2026-11-29).
 - 2026-11-29: plan v2 (docs/plan.md): tasks for all three by week, priorities, cut lines, issues
   #23-#28.
+- 2026-12-01: plan v3 (docs/plan.md): the Diffusion Policy experiment moves to SP; ZP owns the
+  baselines and extras.
 - 2026-11-29, MM-1 (#2): interface tests for all three workstreams (`tests/test_interfaces.py`),
   the RL run-ID helper, and a fix in the evaluation workstream's per-episode file names (step-0
   RL evaluations were saved as `final`).
@@ -29,19 +32,21 @@ BC/demo-buffer hybrids, UCB reward-shaping bandit). Owns scope, `docs/decisions.
   (`--demo-buffer --shaping env_success`); found that the demo buffer holds no successful
   transitions.
 
-## Zeel Patel (ZP): imitation workstream
+## Zeel Patel (ZP): baselines and extras workstream
 
-Owns: Diffusion Policy at 2-4 demo fractions (and ACT, BC). Takes over the imitation code listed
-above under MM.
+Owns (plan v3, 2026-12-01): plain BC at the demo fractions, Diffusion Policy on images and ACT,
+and the GIFs (`pushtbench/bc.py`, `scripts/make_gifs.py`). Owned the imitation workstream until
+plan v3; work done in that time stays credited here.
 
 - 2026-11-30: Regression test for the LeRobot demo-subset sampler fix, and the upstream
   decision (ZP-2, #10).
 - 2026-11-30: Reran the demo/simulator check and committed `results/demo_check.json` (ZP-1, #9).
 
-## Shradha Pujari (SP): evaluation and results workstream
+## Shradha Pujari (SP): imitation and evaluation workstream
 
-Owns: the shared evaluation script, compute and cost accounting, results pipeline and plots. Takes
-over the evaluation and results code listed above under MM.
+Owns (plan v3, 2026-12-01): Diffusion Policy at the demo fractions, the shared evaluation script,
+compute and cost accounting, results pipeline and plots. Takes over the imitation and evaluation
+code listed above under MM, except BC and the GIF script.
 
 - 2026-11-30: Results JSON files end with a newline, so committed results pass lint; `rel()`
   writes repo-relative paths with forward slashes on every OS.

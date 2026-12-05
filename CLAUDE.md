@@ -17,7 +17,7 @@ All three people work on all four projects. Each project has one lead and three 
 | P1 SO-101 teleop + imitation learning | `so101-imitation-learning` | ZP | Training pipeline (ACT on Colab), statistical evaluation, running P2's QC tool on P1 data | Arm build, calibration, recording SOP, recording the demos (physical) | Trial protocol and scoring rubric, scoring trials from saved videos, failure analysis, generalization experiment |
 | P2 Demo QC + AI judge + issue log (P2 + P4 merged) | `robot-demo-qc` | MM | VLM judge, evaluation and statistics, integration (M0, M2, M3) | Rule-based checks and thresholds, scan CSV and HTML report (M1) | Issue log, clips, shift report, Gradio Space (M4, M5) |
 | P3 ROS 2 rover (mapping, odometry, Nav2 only) | `ros2-rover` | SP | Networking: ROS 2/DDS over Wi-Fi, micro-ROS agent link, link-drop handling, remote access and monitoring, CI and Docker | URDF, Gazebo simulation, slam_toolbox and Nav2 configuration and tuning | Hardware build, wiring, ESP32 firmware and PID, odometry drift tests (physical) |
-| P5 Imitation vs RL on Push-T (minimum version) | `rl-vs-imitation-pusht` | MM | RL: Push-T wrapper for Stable-Baselines3, SAC with 3 seeds | Imitation: Diffusion Policy at 2–3 demo fractions | Shared evaluation script, compute and cost accounting, results pipeline and plots |
+| P5 Imitation vs RL on Push-T (minimum version) | `rl-vs-imitation-pusht` | MM | RL: Push-T wrapper for Stable-Baselines3, SAC with 3 seeds | Baselines and extras: BC at the demo fractions, Diffusion Policy on images and ACT, GIFs | Imitation and evaluation: Diffusion Policy at 2–3 demo fractions, shared evaluation script, compute and cost accounting, results pipeline and plots |
 
 Shared task in P2: all three label the same 50 episodes independently, so agreement can be measured between the three of you and against ArmnetBench's operators.
 
@@ -141,10 +141,11 @@ the UCB reward-shaping bandit.
 | Workstream | Owner | Paths |
 |---|---|---|
 | RL: Push-T wrapper for SB3, SAC (+ PPO, hybrids, UCB) | MM | `pushtbench/envs.py`, `pushtbench/rl.py`, `pushtbench/train_rl.py`, `pushtbench/ucb.py`, `pushtbench/run_ucb.py`, `configs/rl/`, `configs/hybrid.yaml`, `configs/ucb.yaml` |
-| Imitation: Diffusion Policy at demo fractions (+ ACT, BC) | ZP | `pushtbench/demos.py`, `pushtbench/bc.py`, `pushtbench/lerobot_train.py`, `scripts/train_il.sh`, `scripts/eval_il.py`, `scripts/eval_pretrained.sh`, `scripts/make_subsets.py`, `scripts/check_demos.py`, `configs/il/`, `notebooks/` |
-| Shared evaluation, compute/cost accounting, results pipeline, plots | SP | `pushtbench/evaluate.py`, `pushtbench/policies.py`, `pushtbench/results.py`, `pushtbench/tracking.py`, `scripts/plot_results.py`, `scripts/make_gifs.py`, `scripts/run_seeds.sh`, `docs/eval_protocol.md`, `results/`, `plots/` |
+| Imitation and evaluation: Diffusion Policy at demo fractions, shared evaluation, compute/cost accounting, results pipeline, plots | SP | `pushtbench/demos.py`, `pushtbench/lerobot_train.py`, `scripts/train_il.sh`, `scripts/eval_il.py`, `scripts/eval_pretrained.sh`, `scripts/make_subsets.py`, `scripts/check_demos.py`, `configs/il/`, `notebooks/`, `docs/demo_data.md`, `pushtbench/evaluate.py`, `pushtbench/policies.py`, `pushtbench/results.py`, `pushtbench/tracking.py`, `scripts/plot_results.py`, `scripts/run_seeds.sh`, `docs/eval_protocol.md`, `results/`, `plots/` |
+| Baselines and extras: BC at the demo fractions, Diffusion Policy on images and ACT, GIFs | ZP | `pushtbench/bc.py`, `scripts/make_gifs.py` |
 
-Interfaces between the workstreams are in `docs/plan.md` (section 2). The evaluation protocol is
+Owners as of plan v3 (`docs/decisions.md`, 2026-12-01). Interfaces between the workstreams are in
+`docs/plan.md` (section 2). The evaluation protocol is
 frozen in `docs/decisions.md`; changing it needs a new entry.
 
 Environment: `conda env create -f environment.yml && conda activate pusht`, then the OpenCV step in

@@ -86,7 +86,7 @@ def test_rl_env_monitor_records_env_reward_under_shaping():
     assert info["episode"]["r"] == pytest.approx(env_return, abs=1e-5)
 
 
-# 2.2 Demos (owner ZP) -------------------------------------------------------------------------
+# 2.2 Demos (owner SP) -------------------------------------------------------------------------
 
 
 def test_demo_subsets_file_schema():
