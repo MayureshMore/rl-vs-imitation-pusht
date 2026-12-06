@@ -57,6 +57,22 @@ entry that says why. Owner: the lead (MM).
 - W&B: project `rl-vs-imitation-pusht` in each person's own entity (`WANDB_ENTITY` empty) until
   `<wandb-team>` exists.
 
+## 2026-11-30: repo public, `main` protected by GitHub
+- The repo is public, because on the free plan GitHub only protects branches of public repos.
+  This replaces "private until there are real results" in the entry above.
+- `main`: changes only through PRs; 1 approving review, and a new push dismisses old approvals;
+  CI `lint` and `test` must pass on a branch that is up to date with `main`; no force-push or
+  deletion. Admins are included, so the lead's PRs need an approval too.
+- Before the switch, gitleaks scanned all 17 commits on every branch: no secrets. Issues, PRs and
+  the team's GitHub handles are now visible to anyone.
+
+## 2026-11-29: plan v2
+- docs/plan.md v2 replaces v1: same workstreams, interfaces and milestones; tasks rebalanced to about
+  12 sessions per person, ordered by week (W0-W3), with priorities P0/P1/P2, decision points
+  D1-D3 and a cut order (ACT → images at fractions → the 50% fraction → PPO → UCB → one hybrid).
+  P0 is never cut. Six new issues (#23-#28); #1-#20 rewritten to match.
+- Reviews rotate: MM's PRs → ZP, ZP's → SP, SP's → MM.
+
 ## 2026-11-29: interfaces frozen
 - docs/plan.md section 2 is frozen and pinned by `tests/test_interfaces.py` (MM-1, #2). A change
   to one of them updates that section and the test in the same PR, reviewed by every workstream
@@ -78,3 +94,19 @@ entry that says why. Owner: the lead (MM).
   would change the training code under the runs being compared.
 - `tests/test_lerobot_train.py` pins the fix and also checks that the unpatched 0.4.4 sampler
   still goes out of range. If that check starts failing after an upgrade, drop the patch.
+
+## 2026-12-01: one results file per run (SP-7, #26)
+- **Decision (SP, interface change reviewed by MM and ZP):** evaluation rows go to
+  `results/evals/<run_id>.csv`, one file per run, instead of the shared `results/evals.csv`.
+  Readers combine them with `pushtbench.results.load_evals()`. Columns are unchanged and stay
+  append-only.
+- **Why:** every branch that added results appended to the last line of the shared file, so any
+  two such branches conflicted on merge and on rebase (shown on throwaway branches). With one file
+  per run, branches that add different runs never touch the same file.
+- **Not chosen:** `merge=union` for the CSV in `.gitattributes`. It would depend on how GitHub's
+  "Rebase and merge" treats merge drivers, which we'd have to verify and which could break without
+  anyone noticing.
+- **Consequences:** a row needs a `run_id` (an empty one raises). An old `results/evals.csv` is not
+  read; `load_evals()` warns if one is present, so its rows are split into per-run files rather
+  than silently dropped. `il_runs.csv` and `ucb_log.csv` keep one file each, since each has a
+  single writer.

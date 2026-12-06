@@ -1,8 +1,10 @@
 """Results bookkeeping shared by every method: one CSV row per evaluation.
 
-`results/evals.csv` is the single source of truth for the plots and the summary table.
-Each row is one call of the shared evaluator (50 episodes, fixed seeds), tagged with the
-method, the data it used (demos) and the compute it used (env steps, wall-clock hours).
+`results/evals/<run_id>.csv` (one file per run, all its evaluations) is the single source of truth
+for the plots and the summary table. One file per run means two branches that each add results
+never touch the same file, so they merge without a conflict. Each row is one call of the shared
+evaluator (50 episodes, fixed seeds), tagged with the method, the data it used (demos) and the
+compute it used (env steps, wall-clock hours).
 """
 
 from __future__ import annotations
@@ -14,6 +16,7 @@ import os
 import platform
 import subprocess
 import time
+import warnings
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -29,16 +32,45 @@ def outputs_dir() -> Path:
     return Path(os.environ.get("PUSHTBENCH_OUTPUTS", REPO_ROOT / "outputs"))
 
 
-def evals_csv() -> Path:
-    return results_dir() / "evals.csv"
+def evals_dir() -> Path:
+    return results_dir() / "evals"
+
+
+def eval_csv(run_id: str) -> Path:
+    """results/evals/<run_id>.csv: every evaluation of one run (docs/plan.md section 2.5)."""
+    if not run_id:
+        raise ValueError("an eval row needs a run_id: rows are stored one file per run")
+    return evals_dir() / f"{run_id}.csv"
+
+
+def load_evals(**read_csv_kwargs):
+    """All eval rows from every run's file, as one DataFrame in timestamp order (empty if none).
+
+    Files written before a column was appended just have NaN in it (columns are append-only).
+    """
+    old = results_dir() / "evals.csv"
+    if old.exists():
+        warnings.warn(
+            f"{old} uses the old single-file layout and is not read; split its rows into "
+            f"{evals_dir()}/<run_id>.csv (SP-7, #26)",
+            stacklevel=2,
+        )
+    import pandas as pd
+
+    paths = sorted(evals_dir().glob("*.csv"))
+    if not paths:
+        return pd.DataFrame(columns=EVAL_COLUMNS)
+    df = pd.concat([pd.read_csv(p, **read_csv_kwargs) for p in paths], ignore_index=True)
+    return df.sort_values("timestamp", kind="stable", ignore_index=True)
 
 
 def rel(path) -> str:
-    """Path relative to the repo when it is inside it, so CSV rows stay portable."""
+    """Path relative to the repo when it is inside it, with forward slashes on every OS, so CSV rows
+    stay portable."""
     try:
-        return str(Path(path).resolve().relative_to(REPO_ROOT))
+        return Path(path).resolve().relative_to(REPO_ROOT).as_posix()
     except ValueError:
-        return str(path)
+        return Path(path).as_posix()
 
 
 EVAL_COLUMNS = [
@@ -112,11 +144,11 @@ def device_name(device: str) -> str:
 
 
 def append_eval_row(row: dict, path: Path | None = None) -> None:
-    path = path or evals_csv()
-    path.parent.mkdir(parents=True, exist_ok=True)
     unknown = set(row) - set(EVAL_COLUMNS)
     if unknown:
         raise KeyError(f"unknown eval columns: {sorted(unknown)}")
+    path = path or eval_csv(row.get("run_id", ""))
+    path.parent.mkdir(parents=True, exist_ok=True)
     full = {k: row.get(k, "") for k in EVAL_COLUMNS}
     full["timestamp"] = full["timestamp"] or time.strftime("%Y-%m-%dT%H:%M:%S")
     full["git_commit"] = full["git_commit"] or git_commit()
@@ -130,7 +162,7 @@ def append_eval_row(row: dict, path: Path | None = None) -> None:
 
 def write_json(obj: dict, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, indent=2, default=float))
+    path.write_text(json.dumps(obj, indent=2, default=float) + "\n")  # end-of-file-fixer wants it
 
 
 class Stopwatch:

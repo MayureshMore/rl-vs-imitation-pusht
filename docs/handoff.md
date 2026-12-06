@@ -2,6 +2,37 @@
 
 Updated at the end of every session: done, next, blockers, who drove. Newest at the top.
 
+## 2026-12-01 (driver: SP): reviews under plan v3, SP-10 prep, #52
+
+**Done**
+- Reviews posted: #29 re-approved (only rebased since my earlier approval), #43, #44 and #47
+  approved after running their tests merged with `main` and checking their claims (demo data, SB3
+  2.9.2 seeding, SAC's entropy-weight use). Commented on #31 (the heartbeat's `sleep 60` keeps the
+  script's output pipe open, so piped runs and the bash tests hang up to 61 s; one-line fix) and on
+  #42, #45, #46, #48 and #49 (their result rows aren't committed yet, so the numbers can't be
+  checked; #49 types numbers into the README). #51 left for a decision.
+- #52: `scripts/eval_pretrained.sh` re-migrated `lerobot/diffusion_pusht`, which LeRobot already
+  converted on the Hub on 2026-11-30 (`046fc28`). The migration dropped the normalization stats and
+  the policy output (1, 1) px, so the reproduction would have scored about 0%. Now the script scores
+  the Hub model directly, and `LeRobotPolicy` refuses a checkpoint without stats.
+- SP-10 question answered: `lerobot/diffusion_pusht_keypoints` loads in LeRobot 0.4.4 as-is (its
+  Hub repo has processor files); migrating it fails (no `train_config.json`) and isn't needed.
+
+**Next**
+- SP (GPU): timing on Colab, 300 steps each of `diffusion` and `diffusion_keypoints`; s/step and
+  the GPU go in NOTES.md.
+- SP (GPU), after #52 and ideally #35/#36 merge: `scripts/eval_pretrained.sh cuda` (reproduced if
+  about 52-78%). Then D2 with MM, and the keypoint-checkpoint finding in decisions.md.
+- MM: review #52. Zeel: the one-line fix on #31.
+
+**Blockers**
+- The reproduction waits on #52 (otherwise it scores the stats-less copy); its row lands in the
+  final format only after #35 and #36.
+
+**Notes for the next driver**
+- `lerobot/pusht` (images): the Hub's `main` differs from tag `v3.0`, which LeRobot trains on.
+- A local `outputs/pretrained/diffusion_pusht` migrated after 2026-11-30 has no stats; delete it.
+
 ## 2026-11-30 (driver: ZP): ZP-2 regression test for the subset sampler fix
 
 **Done**
@@ -15,6 +46,30 @@ Updated at the end of every session: done, next, blockers, who drove. Newest at 
 **Next**
 - ZP-1 (#9): rerun `scripts/check_demos.py` and commit `results/demo_check.json`.
 - ZP-3 (#11): GPU timing and the pretrained reproduction on Colab.
+
+## 2026-11-30 (driver: MM): repo public, `main` protected
+
+**Done**
+- Repo made public; `main` now protected by GitHub (PRs only, 1 approval, CI `lint` + `test`,
+  no force-push or deletion, admins included). gitleaks found no secrets in the full history.
+
+**Next**
+- Unchanged: ZP and SP review #21, #22 and #29; MM merges them in that order. GitHub now
+  blocks #21 until it has an approval.
+
+## 2026-11-29, third session (driver: MM): plan v2
+
+**Done**
+- docs/plan.md v2 approved: about 12 sessions per person over W0-W3, priorities P0-P2, decision
+  points D1-D3, cut order, compute plan, review rotation. PLAN.md commands tagged by owner.
+- GitHub: labels P0/P1/P2; new issues #23-#28; #1-#20 rewritten to match v2.
+
+**Next**
+- ZP and SP: accept the invite; MM assigns #9-#20 and #24-#28 to them.
+- W0 tasks in docs/plan.md section 4.
+
+**Blockers**
+- Reviews of #21, #22 and this PR wait on the invites.
 
 ## 2026-11-29, second session (driver: MM): MM-1 interfaces (#2)
 
