@@ -50,3 +50,5 @@ over the evaluation and results code listed above under MM.
 - 2026-12-01: `eval_pretrained.sh` loads `lerobot/diffusion_pusht` directly (the Hub checkpoint
   was converted upstream, and re-migrating it dropped its normalization stats); `LeRobotPolicy`
   now refuses a checkpoint without stats (SP-10, #11).
+- 2026-12-01: The Colab notebook's main runs are Diffusion Policy on keypoints at the demo
+  fractions; it times both policies and has a cell for the pretrained reproduction (SP-10, SP-11).
