@@ -57,6 +57,24 @@ entry that says why. Owner: the lead (MM).
 - W&B: project `rl-vs-imitation-pusht` in each person's own entity (`WANDB_ENTITY` empty) until
   `<wandb-team>` exists.
 
+## 2026-12-01: plan v3, ownership rebalanced
+- **Decision (lead, MM):** SP takes the Diffusion Policy experiment: GPU timing and the pretrained
+  reproduction (was ZP-3, now SP-10), Diffusion Policy on keypoints at the demo fractions (was
+  ZP-4, now SP-11), the demos-vs-policy analysis (was ZP-7, now SP-12) and the imitation write-up
+  (in SP-9), with the imitation code they run on and the demos interface (docs/plan.md 2.2). ZP
+  owns the baselines and extras: plain BC at the same fractions (now 3 seeds), Diffusion Policy on
+  images and ACT (P2), and the GIFs (moved from SP-6). MM's RL workstream is unchanged.
+- **Why:** in v2 three P0 steps crossed between workstreams through ZP's tasks: the GPU setup and
+  pretrained model to SP's `lerobot-eval` cross-check, the Diffusion runs to SP's results
+  pipeline, and the imitation write-up to the README headline. With the imitation experiment and
+  the evaluation that scores it in one workstream, those hand-offs are gone and no P0 task waits on
+  a ZP task. SP's results-format work (SP-2, SP-3, SP-5, SP-7) is already in review.
+- **Consequences:** the workstreams are no longer the same size (planning estimates: SP about 18.5
+  sessions, MM 11, ZP 6.5). Work done before v3 stays credited to whoever did it
+  (CONTRIBUTIONS.md). Moved tasks get new IDs and keep their issue numbers. D2 moves to SP.
+- **Reviews** (replaces the rotation in "plan v2" below): each PR requests both other people, and
+  the first approval merges it.
+
 ## 2026-11-30: repo public, `main` protected by GitHub
 - The repo is public, because on the free plan GitHub only protects branches of public repos.
   This replaces "private until there are real results" in the entry above.
