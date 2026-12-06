@@ -118,10 +118,10 @@ v3 (new IDs, same issues). Sessions are a rough planning estimate.
 |---|---|---|---|---|---|---|
 | MM-0 (#1) | Setup PR #21 | P0 | W0 | CI green; ZP and SP reviewed the commits for their workstream; rebase-merged | – | 0.5 |
 | MM-1 (#2) | Interfaces PR #22 | P0 | W0 | ZP and SP approve; merged | MM-0 | 0.5 |
-| MM-2 (#3) | SAC: timing, then 3 seeds | P0 | W1-W2 | The 3 seeds start together on an idle machine; the time to their first 50k-step eval sets the step budget for all seeds (decision D1 in decisions.md; restart all seeds alike if it changes); 3 seeds in `evals.csv`; W&B link; CPU-hours and machine load in NOTES.md | MM-1 | 2 |
+| MM-2 (#3) | SAC: timing, then 3 seeds | P0 | W1-W2 | The 3 seeds start together on an idle machine; the time to their first 50k-step eval sets the step budget for all seeds (decision D1 in decisions.md; restart all seeds alike if it changes); 3 seeds in `results/evals/`; W&B link; CPU-hours and machine load in NOTES.md | MM-1 | 2 |
 | MM-3 (#4) | Check the "hover under 95%" prediction | P0 | W2 | NOTES.md entry with a plot; if seen, `env_success` run and a failure/fix entry | MM-2 | 1 |
-| MM-4 (#5) | PPO, 3 seeds | P1 | W2 | 3 runs in `evals.csv` | MM-2 (machine time) | 1 |
-| MM-5 (#6) | Hybrids: BC→SAC and SAC with demos in every batch, 3 seeds each | P1 | W3 | rows in `evals.csv`; SP-8 compares them with SAC at equal env steps and equal train hours | MM-2 | 2 |
+| MM-4 (#5) | PPO, 3 seeds | P1 | W2 | 3 runs in `results/evals/` | MM-2 (machine time) | 1 |
+| MM-5 (#6) | Hybrids: BC→SAC and SAC with demos in every batch, 3 seeds each | P1 | W3 | rows in `results/evals/`; SP-8 compares them with SAC at equal env steps and equal train hours | MM-2 | 2 |
 | MM-6 (#7) | UCB vs even split over 4 reward-shaping arms, 3 seeds | P1 | W3 | `ucb_log.csv`, `plots/ucb_vs_even.png` | MM-2 | 2 |
 | MM-8 (#23) | RL write-up | P0 | W3 | README RL section; RL entries in "What failed and how I fixed it"; own resume bullets and interview answers (section 7) | MM-2 | 1 |
 | MM-7 (#8) | README headline and final review | P0 | W3 | every number traces to `results/` and a commit; ZP-8's section goes in if it's ready; last task of the project | MM-8, SP-9 | 1 |
@@ -134,11 +134,11 @@ assigning issues, merges.
 | ID (issue) | Task | P | Week | Acceptance criteria | Blocked by | Sessions |
 |---|---|---|---|---|---|---|
 | SP-1 (#15) | Own the evaluation code | P0 | W0 | reviewed the two evaluation commits in #21 and sections 2.3-2.5 in #22 (incl. the `evaluate.py` fix); can explain seeds, the success flag and the Wilson interval; protocol signed off in decisions.md | MM-0 | 1 |
-| SP-7 (#26) | Result files that merge cleanly | P0 | W1 | three branches appending to `results/evals.csv` conflict at the last line. Pick a fix (one file per run under `results/`, or a union merge) and update section 2.5 and its test in the same PR | SP-1 | 1 |
+| SP-7 (#26) | Result files that merge cleanly | P0 | W1 | three branches appending to `results/evals.csv` conflict at the last line. Pick a fix (one file per run under `results/`, or a union merge) and update section 2.5 and its test in the same PR. Done in #35: one file per run, `results/evals/<run_id>.csv` | SP-1 | 1 |
 | SP-2 (#16) | Provenance columns `config_path, dataset_repo, dataset_revision, wandb_run_id`, filled by every caller | P0 | W1 | team rule section 5 met; tests | MM-1 | 1 |
 | SP-3 (#17) | W&B run names `<initials>-<experiment>-s<seed>`; one W&B link per person in the README | P1 | W1 | names match; links work | MM-1 | 0.5 |
 | SP-10 (#11, was ZP-3) | GPU timing and pretrained reproduction | P0 | W1 | can explain the LeRobot subset bug and its fix (`pushtbench/lerobot_train.py`); s/step and GPU in NOTES.md; reproduction row for `lerobot/diffusion_pusht` (images); whether `lerobot/diffusion_pusht_keypoints` loads, in decisions.md; IL step budget is decision D2 | MM-1, SP-7 | 2 |
-| SP-4 (#18) | Random-policy floor; cross-check the evaluator against `lerobot-eval` on the same 50 seeds | P0 | W1-W2 | random row in `evals.csv`; per-episode agreement written up in docs/eval_protocol.md | SP-10 | 2 |
+| SP-4 (#18) | Random-policy floor; cross-check the evaluator against `lerobot-eval` on the same 50 seeds | P0 | W1-W2 | random row in `results/evals/`; per-episode agreement written up in docs/eval_protocol.md | SP-10 | 2 |
 | SP-11 (#12, was ZP-4) | Diffusion Policy on keypoints at demo fractions | P0 | W2 | notebook's main cells on `diffusion_keypoints`; 10%, 25% and 100% required, 50% if D2 allows; same steps for all; every checkpoint scored on the GPU; hours in `il_runs.csv`; checkpoint folder shared read-only with MM and ZP | SP-10 | 3 |
 | SP-5 (#19) | Compute and cost accounting | P1 | W2 | GPU/CPU hours per method; a cost column from an hourly rate the team agrees on (rate and source in decisions.md) | SP-2 | 1.5 |
 | SP-6 (#20) | Results pipeline on real data | P0 | W2-W3 | plots and `results/SUMMARY.md`, regenerated from `results/` only (the GIFs are ZP-8) | MM-2, SP-11 | 1.5 |
