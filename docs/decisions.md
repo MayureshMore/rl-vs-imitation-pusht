@@ -110,3 +110,14 @@ entry that says why. Owner: the lead (MM).
   read; `load_evals()` warns if one is present, so its rows are split into per-run files rather
   than silently dropped. `il_runs.csv` and `ucb_log.csv` keep one file each, since each has a
   single writer.
+
+## 2026-12-01: Claude Code may approve PRs it has verified
+- CLAUDE.md section 3 changed. Before, Claude Code never approved a PR, so every approval waited
+  on a person clicking Approve even after the review was done and posted (#34, #37 and #40 sat
+  with two "looks good" reviews and no approval).
+- Now a Claude Code session may approve from the logged-in gh account once it has read the whole
+  diff, run the tests and linters on the PR's head and checked the PR's claims. Otherwise it
+  comments or requests changes.
+- Unchanged: 1 approval from someone other than the author (GitHub enforces it), CI green,
+  rebase-merge only. Review text follows the 2026-11-29 attribution rule: the account owner's
+  voice, no attribution lines.
