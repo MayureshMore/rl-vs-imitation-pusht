@@ -2,6 +2,25 @@
 
 Updated at the end of every session: done, next, blockers, who drove. Newest at the top.
 
+## 2026-12-07 (driver: MM): team restructure, PR #56
+
+**Done**
+- SP owns imitation (Diffusion Policy at demo fractions), demos-vs-rollouts, shared evaluation,
+  cost accounting, statistics, results pipeline and plots; SP is backup. No new RL runs. ZP leaves
+  P5. `CLAUDE.md` (shared rules + section 12), `.github/CODEOWNERS` and a decision entry on
+  `mm/docs/restructure-2026-12-07`.
+
+**Next**
+- SP: review and approve #56. Reassign ZP's open P5 issues (including the one-line fix on #31) to SP.
+- MM: RL write-up and README headline only.
+- **Picking up the new rules:** they take effect in a Claude Code session once this PR is merged
+  and you `git switch main && git pull`. Claude Code reads `CLAUDE.md` at the start of every
+  session, so nothing else needs installing. A branch made before the merge still has the old
+  `CLAUDE.md`: rebase it onto `main` (or merge `main` into it) before the next session on it.
+
+**Blockers**
+- CI did not start on 2026-12-07 (GitHub Actions incident from 19:29 UTC); re-run once it clears.
+
 ## 2026-12-01 (driver: SP): reviews under plan v3, SP-10 prep, #52
 
 **Done**
