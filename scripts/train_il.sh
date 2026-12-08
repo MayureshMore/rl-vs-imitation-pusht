@@ -73,9 +73,16 @@ DEV=$3
 echo "$(date -d "@$2" +%Y-%m-%dT%H:%M:%S 2>/dev/null || date -r "$2" +%Y-%m-%dT%H:%M:%S),$RUN_ID,$POLICY,$DATASET,$FRAC_FMT,$N_DEMOS,$STEPS,$BATCH_SIZE,$SEED,$DEV,$HOURS,$OUT" >> "$RES/il_runs.csv"
 }
 if [[ -f "$OPEN" ]]; then
-  read -r OLD_START OLD_END OLD_DEV < "$OPEN"
-  log_session "$OLD_START" "$OLD_END" "$OLD_DEV"
-  echo "   logged $HOURS h from an interrupted session of $RUN_ID"
+  # A write cut off mid-way can leave the file empty or with one field: don't let that stop this
+  # run (or every later one), just skip that session's row.
+  OLD_START="" OLD_END="" OLD_DEV=""
+  read -r OLD_START OLD_END OLD_DEV < "$OPEN" || true
+  if [[ "$OLD_START" =~ ^[0-9]+$ && "$OLD_END" =~ ^[0-9]+$ ]]; then
+    log_session "$OLD_START" "$OLD_END" "${OLD_DEV:-unknown}"
+    echo "   logged $HOURS h from an interrupted session of $RUN_ID"
+  else
+    echo "   warning: unreadable heartbeat $OPEN (cut off mid-write); that session's hours are not logged" >&2
+  fi
   rm -f "$OPEN"
 fi
 
@@ -108,6 +115,14 @@ if [[ -n "$CKPT" ]]; then
   echo "   resuming from $CKPT"
   "$PY" -m pushtbench.lerobot_train --config_path="$CKPT/pretrained_model/train_config.json" --resume=true "$@"
 else
+  # Nothing to resume from. A session cut off before its first save still leaves $OUT behind (W&B
+  # creates it at start-up), and lerobot-train refuses an existing output dir unless it resumes, so
+  # move it aside rather than lose it.
+  if [[ -e "$OUT" ]]; then
+    MOVED="$OUT.no-checkpoint-$(date +%s)"
+    mv "$OUT" "$MOVED"
+    echo "   no finished checkpoint in $OUT: moved it to $MOVED and starting fresh"
+  fi
   "$PY" -m pushtbench.lerobot_train \
     "${POLICY_ARGS[@]}" \
     --policy.push_to_hub=false \

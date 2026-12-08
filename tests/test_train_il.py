@@ -86,6 +86,37 @@ def test_resume_skips_a_checkpoint_cut_off_mid_save(run_script):
 
 
 @needs_bash
+@pytest.mark.parametrize("cut_off_mid_save", [False, True])
+def test_fresh_start_moves_an_output_dir_without_a_finished_checkpoint_aside(run_script, cut_off_mid_save):
+    """A session cut off before its first finished save leaves outputs/il/<run_id>/ behind (W&B
+    creates it at start-up), and lerobot-train refuses an existing output dir unless resuming."""
+    out = run_script.tmp / "outputs" / "il" / RUN_ID
+    (out / "wandb").mkdir(parents=True)
+    if cut_off_mid_save:
+        make_checkpoint(run_script.tmp, 2, complete=False)
+    proc, calls, _ = run_script()
+    assert proc.returncode == 0, proc.stderr
+    assert "--resume=true" not in calls[-1]
+    assert not out.exists()
+    moved = list(out.parent.glob(f"{RUN_ID}.no-checkpoint-*"))
+    assert len(moved) == 1 and (moved[0] / "wandb").is_dir()
+
+
+@needs_bash
+@pytest.mark.parametrize("content", [b"", b"1733000000\n", b"garbage here\n"])
+def test_unreadable_heartbeat_is_skipped_not_fatal(run_script, content):
+    """A heartbeat cut off mid-write must not stop this run, or (since it stays) every later one."""
+    heartbeat = run_script.tmp / "results" / ".il_open" / RUN_ID
+    heartbeat.parent.mkdir(parents=True)
+    heartbeat.write_bytes(content)
+    proc, calls, rows = run_script()
+    assert proc.returncode == 0, proc.stderr
+    assert "unreadable heartbeat" in proc.stderr
+    assert not heartbeat.exists()
+    assert len(calls) == 1 and len(rows) == 1  # only this session's row
+
+
+@needs_bash
 def test_session_cut_off_by_a_disconnect_is_logged_on_the_next_run(run_script):
     started, last_seen = int(time.time()) - 7200, int(time.time()) - 3600
     heartbeat = run_script.tmp / "results" / ".il_open" / RUN_ID
