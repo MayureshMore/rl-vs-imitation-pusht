@@ -94,3 +94,19 @@ entry that says why. Owner: the lead (MM).
   would change the training code under the runs being compared.
 - `tests/test_lerobot_train.py` pins the fix and also checks that the unpatched 0.4.4 sampler
   still goes out of range. If that check starts failing after an upgrade, drop the patch.
+
+## 2026-12-01: one results file per run (SP-7, #26)
+- **Decision (SP, interface change reviewed by MM and ZP):** evaluation rows go to
+  `results/evals/<run_id>.csv`, one file per run, instead of the shared `results/evals.csv`.
+  Readers combine them with `pushtbench.results.load_evals()`. Columns are unchanged and stay
+  append-only.
+- **Why:** every branch that added results appended to the last line of the shared file, so any
+  two such branches conflicted on merge and on rebase (shown on throwaway branches). With one file
+  per run, branches that add different runs never touch the same file.
+- **Not chosen:** `merge=union` for the CSV in `.gitattributes`. It would depend on how GitHub's
+  "Rebase and merge" treats merge drivers, which we'd have to verify and which could break without
+  anyone noticing.
+- **Consequences:** a row needs a `run_id` (an empty one raises). An old `results/evals.csv` is not
+  read; `load_evals()` warns if one is present, so its rows are split into per-run files rather
+  than silently dropped. `il_runs.csv` and `ucb_log.csv` keep one file each, since each has a
+  single writer.

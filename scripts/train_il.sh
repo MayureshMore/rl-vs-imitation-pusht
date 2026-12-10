@@ -30,9 +30,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 PY=${PYTHON:-python}
 
-FRAC_FMT=$($PY -c "print(f'{float(\"$FRAC\"):.2f}')")
-EPISODES=$($PY -c "import json; from pushtbench.demos import episodes_for_frac; print(json.dumps(episodes_for_frac($FRAC_FMT)).replace(' ', ''))")
-N_DEMOS=$($PY -c "from pushtbench.demos import episodes_for_frac; print(len(episodes_for_frac($FRAC_FMT)))")
+FRAC_FMT=$("$PY" -c "print(f'{float(\"$FRAC\"):.2f}')")
+EPISODES=$("$PY" -c "import json; from pushtbench.demos import episodes_for_frac; print(json.dumps(episodes_for_frac($FRAC_FMT)).replace(' ', ''))")
+N_DEMOS=$("$PY" -c "from pushtbench.demos import episodes_for_frac; print(len(episodes_for_frac($FRAC_FMT)))")
 
 case "$POLICY" in
   diffusion)
@@ -55,15 +55,16 @@ OUT="${PUSHTBENCH_OUTPUTS:-outputs}/il/$RUN_ID"
 RES="${PUSHTBENCH_RESULTS:-results}"
 SAVE_FREQ=$(( STEPS / 4 ))   # 4 checkpoints -> success vs training steps
 
-GPU=$($PY -c "import torch; print('cuda:' + torch.cuda.get_device_name(0) if torch.cuda.is_available() else ('mps' if torch.backends.mps.is_available() else 'cpu'))")
+# The device training runs on: $DEVICE when set (lerobot-train gets it above), else what LeRobot picks.
+GPU=$("$PY" -c "import os, torch; d = os.environ.get('DEVICE') or ('cuda' if torch.cuda.is_available() else 'mps' if torch.backends.mps.is_available() else 'cpu'); print('cuda:' + torch.cuda.get_device_name(0) if d.startswith('cuda') else d)")
 echo "== $RUN_ID: $N_DEMOS demos from $DATASET, $STEPS steps, batch $BATCH_SIZE, on $GPU"
 
 START=$(date +%s)
 if [[ -f "$OUT/checkpoints/last/pretrained_model/train_config.json" ]]; then
   echo "   resuming from $OUT/checkpoints/last"
-  $PY -m pushtbench.lerobot_train --config_path="$OUT/checkpoints/last/pretrained_model/train_config.json" --resume=true "$@"
+  "$PY" -m pushtbench.lerobot_train --config_path="$OUT/checkpoints/last/pretrained_model/train_config.json" --resume=true "$@"
 else
-  $PY -m pushtbench.lerobot_train \
+  "$PY" -m pushtbench.lerobot_train \
     "${POLICY_ARGS[@]}" \
     --policy.push_to_hub=false \
     --dataset.repo_id="$DATASET" \
@@ -86,7 +87,7 @@ else
 fi
 END=$(date +%s)
 
-HOURS=$($PY -c "print(round(($END - $START) / 3600, 4))")
+HOURS=$("$PY" -c "print(round(($END - $START) / 3600, 4))")
 mkdir -p "$RES"
 [[ -f "$RES/il_runs.csv" ]] || echo "timestamp,run_id,policy,dataset,demo_frac,n_demos,steps,batch_size,seed,device,session_hours,output_dir" > "$RES/il_runs.csv"
 echo "$(date +%Y-%m-%dT%H:%M:%S),$RUN_ID,$POLICY,$DATASET,$FRAC_FMT,$N_DEMOS,$STEPS,$BATCH_SIZE,$SEED,$GPU,$HOURS,$OUT" >> "$RES/il_runs.csv"

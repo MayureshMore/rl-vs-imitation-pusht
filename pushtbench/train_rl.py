@@ -14,7 +14,7 @@ Hybrids:
     python -m pushtbench.train_rl --algo sac --bc-init --demo-buffer --seed 0
 
 Every ``--eval-every`` env steps the policy goes through the shared 50-episode evaluation, one
-row lands in results/evals.csv and a checkpoint is saved under outputs/<run_id>/checkpoints/.
+row lands in results/evals/<run_id>.csv and a checkpoint is saved under outputs/<run_id>/checkpoints/.
 """
 
 from __future__ import annotations
