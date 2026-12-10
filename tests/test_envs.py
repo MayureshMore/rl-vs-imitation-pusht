@@ -109,3 +109,40 @@ def test_potential_shaping_telescopes():
         if term or trunc:
             break
     assert total == pytest.approx(env._phi - phi0, abs=1e-6)
+
+
+def test_make_vec_logs_the_env_return_for_shaped_runs():
+    from pushtbench.rl import make_vec
+
+    vec = make_vec({"hyperparams": {"gamma": 0.99}, "n_envs": 1}, "reach_goal", seed=0)
+    vec.reset()
+    env_total, shaped_total = 0.0, 0.0
+    for _ in range(300):
+        _, reward, dones, infos = vec.step(np.array([vec.action_space.sample()]))
+        env_total += infos[0]["env_reward"]
+        shaped_total += float(reward[0])
+        if dones[0]:
+            break
+    assert dones[0]
+    # rollout/ep_rew_mean comes from this: the env's own return, not the shaped one
+    assert infos[0]["episode"]["r"] == pytest.approx(env_total, abs=1e-4)
+    assert abs(shaped_total - env_total) > 1e-3
+
+
+def test_make_vec_seeds_like_sb3_make_vec_env():
+    from stable_baselines3.common.env_util import make_vec_env
+
+    from pushtbench.rl import make_vec
+
+    cfg = {"hyperparams": {"gamma": 0.99}, "n_envs": 2}
+    ours = make_vec(cfg, "env_success", seed=3)
+    sb3 = make_vec_env(lambda: make_rl_env(shaping="env_success", gamma=0.99), n_envs=2, seed=3)
+    assert np.array_equal(ours.reset(), sb3.reset())
+    rng = np.random.default_rng(0)
+    for _ in range(20):
+        a = rng.uniform(-1, 1, (2, 2)).astype(np.float32)
+        o1, r1, _, _ = ours.step(a)
+        o2, r2, _, _ = sb3.step(a)
+        assert np.array_equal(o1, o2) and np.array_equal(r1, r2)
+    for i in range(2):
+        assert np.array_equal(ours.envs[i].action_space.sample(), sb3.envs[i].action_space.sample())
