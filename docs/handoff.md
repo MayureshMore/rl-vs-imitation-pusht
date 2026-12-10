@@ -33,6 +33,58 @@ Updated at the end of every session: done, next, blockers, who drove. Newest at 
 - `lerobot/pusht` (images): the Hub's `main` differs from tag `v3.0`, which LeRobot trains on.
 - A local `outputs/pretrained/diffusion_pusht` migrated after 2026-11-30 has no stats; delete it.
 
+## 2026-12-01 (driver: MM): SAC work up for review, PPO started
+
+**Done**
+- Tags `runs/sac` (`8b38f55`) and `runs/sac-env-success` (`48cf88e`) keep the commits the SAC rows
+  record reachable after rebase merges.
+- This branch rebased onto #29 and opened as a PR (MM-2 analysis, MM-3).
+- PPO, 3 seeds x 5M env steps (MM-4, #5), started 08:24 on branch `mm/exp/ppo-seeds` at `main`
+  (`7691ee7`), rows outside the repo in `runs/ppo/results`.
+
+**Next**
+- MM: after #35 and #36 merge, add the SAC and `env_success` rows in the new format and switch
+  `scripts/compare_shaping.py` and `scripts/plot_hover.py` to `load_evals()`.
+- MM: `wandb login`, then `wandb sync` the offline runs for the W&B links.
+
+**Blockers**
+- This PR is stacked on #29, which waits on one re-approval.
+
+## 2026-11-30, third session (driver: MM): success bonus tested, barely helps
+
+**Done**
+- `env_success`, 3 seeds x 1M: 0/50, 0/50, 3/50 at 1M (plain SAC 0/50 x 3). The bonus can't act
+  until SAC succeeds in training, which it rarely does. Failure/fix entry with before/after
+  numbers in `docs/failure_analysis.md`; `scripts/compare_shaping.py` makes the table.
+- CPU time measured for `env_success`: 7.07 CPU-hours for the 3 seeds (NOTES.md).
+- D1 revisited (its condition was met): SAC stays at 1M, no rerun (`docs/decisions.md`).
+
+**Next**
+- MM: PPO, 3 seeds (MM-4, #5), now that the machine is free.
+- MM: before MM-5, give demo-buffer transitions the shaping terms (now raw `next.reward`).
+- MM: `wandb login`, then `wandb sync outputs/sac*_s*/wandb/offline-run-*` in the run's checkout.
+- SP-7 and SP-2 before any RL rows go into `results/`.
+
+**Blockers**
+- Unchanged: #21, #22 and #29 wait on reviews from ZP and SP.
+
+## 2026-11-30, second session (driver: MM): SAC seeds done, hover confirmed
+
+**Done**
+- MM-2 (#3): SAC, 3 seeds x 1M steps, about 2.4 train hours each; success 0/50 at 1M for all
+  three. Timing and results are in NOTES.md. D1 is in docs/decisions.md: the budget stays at 1M.
+- MM-3 (#4): the curves show SAC hovering at about 80% coverage. `scripts/plot_hover.py` makes
+  `plots/sac_hover.png`.
+
+**Next**
+- MM: `env_success`, 3 seeds x 1M (running from this branch), then the failure/fix entry.
+- MM: `wandb login`, then `wandb sync outputs/sac_s*/wandb/offline-run-*` in the run's checkout to
+  get the W&B links.
+- SP-7 and SP-2 before the SAC rows go into `results/`. Until then they live outside the repo.
+
+**Blockers**
+- Unchanged: #21, #22 and #29 wait on reviews from ZP and SP.
+
 ## 2026-11-30 (driver: ZP): ZP-2 regression test for the subset sampler fix
 
 **Done**

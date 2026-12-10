@@ -110,3 +110,31 @@ entry that says why. Owner: the lead (MM).
   read; `load_evals()` warns if one is present, so its rows are split into per-run files rather
   than silently dropped. `il_runs.csv` and `ucb_log.csv` keep one file each, since each has a
   single writer.
+
+## 2026-11-30: D1, SAC step budget stays at 1M env steps per seed
+- Measured (MM-2, #3): 3 seeds in parallel on the M3 Max, 2 torch threads each, take 2.41-2.47
+  train hours to 1M. Three seeds fit in one afternoon, well inside the plan's nights in W1-W2.
+  Timing and machine load are in NOTES.md (2026-11-30).
+- The rule set before the runs: if success is still rising at 1M, raise the budget and rerun all
+  three seeds alike. It is not: success is 0/50 for every seed at 1M and never above 1/50. So the
+  budget stays at 1M, and `configs/rl/sac.yaml` is unchanged.
+- Average max reward is still rising for two seeds, but the curves show SAC holding the T at about
+  80% coverage instead of finishing (MM-3, `plots/sac_hover.png`). More steps don't address that.
+  The `env_success` variant does, so it runs next at the same 1M budget.
+- Revisit if `env_success` also stays near 0% while its reward is still rising at 1M. That would
+  be a new entry, with all seeds rerun alike.
+
+## 2026-11-30: D1 revisited, SAC stays at 1M env steps per seed
+- Trigger: the revisit rule in the D1 entry above. `env_success` (`sac_env_success_s0..s2`, 3 seeds
+  x 1M) stays near 0% (0/50, 0/50, 3/50 at 1M) while average max reward is still rising for seeds
+  1 and 2 (0.80 to 0.86 and 0.80 to 0.88 over the last 300k steps).
+- Decision: keep 1M env steps per seed for SAC and its shaping variants. `configs/rl/sac.yaml` is
+  unchanged and nothing is rerun.
+- Why: success is not rising. The D1 entry expected `env_success` to fix the hover; it didn't. The
+  comparison (`scripts/compare_shaping.py`, `docs/failure_analysis.md`) shows the bottleneck is
+  reaching the bar during training, and more steps help that only slowly (average max reward
+  +0.06-0.08 per 300k steps). Demos in every SAC batch (MM-5, #6) and the reach/goal shaping arms
+  (MM-6, #7) target it directly. Machine time goes to those and PPO (MM-4, #5): rerunning three
+  seeds at 2M would take about 5 hours (from 2.4 train hours per 1M).
+- Consequence: SAC is reported at 1M env steps. The RL write-up (MM-8, #23) says SAC was not
+  tested past 1M and that its reward was still rising slowly there.
