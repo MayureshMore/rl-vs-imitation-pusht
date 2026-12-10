@@ -2,6 +2,32 @@
 
 Updated at the end of every session: done, next, blockers, who drove. Newest at the top.
 
+## 2026-12-09 (driver: MM): reviews, the RL stack rebased after #35
+
+**Done**
+- #31 approved: ZP's two fixes (a disconnect before the first save, a broken heartbeat) are in,
+  80 tests pass on macOS with the bash tests run, and each commit lints. SP's 12-01 "changes
+  requested" still blocks it; both of her points are in.
+- #56: `CONTRIBUTIONS.md` ownership lines after the restructure (ZP's request); her BC baseline and
+  Colab fixes are credited by the entries #33 and #31 add.
+- RL stack (#42, #45, #46, #48, #49) rebased onto `main`. `compare_shaping.py`, `plot_hover.py`
+  and `plot_exploration.py` read through `load_evals()` now, folded into the commits that add
+  them; on the SAC and PPO rows split into per-run files, old and new scripts give the same
+  output. CI green on all five. #44 and #47 updated from `main`.
+- Reviews re-requested from SP and ZP on #41, #42, #44 and #47 (no one was requested).
+- The 12-07 CI blocker cleared: #56's checks have run and pass.
+
+**Next**
+- SP: review #56, #42, #41, #44 and #47; clear the "changes requested" on #31; rebase #36, #37,
+  #38 and #40 onto `main`. #33 (ZP's BC seed 0) moves to SP per the restructure.
+- MM: after #36, add the RL rows from `runs/*/results/evals.csv` (outside the repo) as
+  `results/evals/<run_id>.csv` with the provenance columns. Plan v4 in #41 for the restructure:
+  ZP's tasks (ZP-5, ZP-6, ZP-8) and her onboarding guide.
+- MM: `wandb login`, then `wandb sync` the offline RL runs for the W&B links.
+
+**Blockers**
+- Every open PR waits on SP's review; she hasn't been active on GitHub since 12-03.
+
 ## 2026-12-07 (driver: MM): team restructure, PR #56
 
 **Done**
