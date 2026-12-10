@@ -33,19 +33,25 @@ Updated at the end of every session: done, next, blockers, who drove. Newest at 
 - `lerobot/pusht` (images): the Hub's `main` differs from tag `v3.0`, which LeRobot trains on.
 - A local `outputs/pretrained/diffusion_pusht` migrated after 2026-11-30 has no stats; delete it.
 
-## 2026-12-01 (driver: MM): SAC work up for review, PPO started
+## 2026-12-01 (driver: MM): SAC work up for review, PPO done, UCB running
 
 **Done**
 - Tags `runs/sac` (`8b38f55`) and `runs/sac-env-success` (`48cf88e`) keep the commits the SAC rows
   record reachable after rebase merges.
 - This branch rebased onto #29 and opened as a PR (MM-2 analysis, MM-3).
-- PPO, 3 seeds x 5M env steps (MM-4, #5), started 08:24 on branch `mm/exp/ppo-seeds` at `main`
-  (`7691ee7`), rows outside the repo in `runs/ppo/results`.
+- PPO, 3 seeds x 5M env steps (MM-4, #5) at `main` (`7691ee7`): 0/50 at every checkpoint; its
+  exploration collapses before it finds the reward. `reach_goal` shaping (3 seeds) doesn't change
+  that. Failure entry and `plots/ppo_exploration.png`; this is the PPO PR, stacked on the SAC PR.
+  Rows outside the repo in `runs/ppo/results`.
+- Found that shaped runs logged the shaped return as `rollout/ep_rew_mean`; fixed in #44.
+- UCB and even split, 3 seeds each (MM-6, #7), started 09:40 from the same commit; rows in
+  `runs/ucb/results`.
 
 **Next**
 - MM: after #35 and #36 merge, add the SAC and `env_success` rows in the new format and switch
   `scripts/compare_shaping.py` and `scripts/plot_hover.py` to `load_evals()`.
 - MM: `wandb login`, then `wandb sync` the offline runs for the W&B links.
+- MM: when UCB and even split finish, the hybrids (MM-5, #6), 3 seeds each.
 
 **Blockers**
 - This PR is stacked on #29, which waits on one re-approval.
