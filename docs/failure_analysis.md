@@ -91,6 +91,41 @@ numbers.
   or BC initialisation (`--algo ppo --bc-init`), which starts PPO from a policy that already moves
   the T.
 
+### BC→SAC loses the BC policy (MM, MM-5 #6): not fixed
+
+- **Symptom.** BC→SAC, 3 seeds x 1M env steps (`hybrid_bc_sac_f1.00_s0..s2`, commit `7691ee7`,
+  `configs/hybrid.yaml`): BC alone scores 2/50, 3/50 and 3/50 (average max reward 0.452 / 0.379 /
+  0.355), better than any final pure-SAC run. Within 50k steps of RL every seed falls to about
+  0.05 and stays there to 1M, with 0/50 at every checkpoint after step 0. Plot:
+  `plots/hybrids_exploration.png`.
+- **"BC alone" is not ZP's BC baseline.** Here it is SAC's own actor trained by BC (MSE on its
+  squashed Gaussian mean plus a small likelihood term, `bc_pretrain_sb3`) on all 206 demos for 20k
+  steps. ZP's `pushtbench.bc` MLP (tanh output, MSE), with the same demos, steps, batch size and
+  learning rate, scored 7/50 (average max reward 0.507) at seed 0 (#33). They are different
+  networks and their 95% intervals overlap, so it isn't a bug; ZP's imitation write-up (ZP-8, #25)
+  explains the difference.
+- **First cause found: the entropy weight runs away during the warmup.** The actor is frozen for the
+  first 20k env steps while the critic learns (`critic_warmup_steps`). BC leaves the actor with a
+  narrow spread, below SAC's target entropy, and a frozen actor can't widen it, so SAC's automatic
+  tuning keeps raising the weight: from about 1.4 to a peak of 352 / 372 / 412 at 20k steps, with
+  the critic loss peaking at 0.3M-1.8M. Training success, 13-50% during the warmup, is 0 after 100k.
+- **Fix tried: hold the weight during the warmup** (#47). Checked with single-seed 60k-step runs
+  (20 test episodes, scratch outputs, not results):
+
+  | variant (seed 0) | entropy weight at 18k steps | critic loss, max over the first 60k | test avg max reward |
+  |---|---|---|---|
+  | as run (`hybrid_bc_sac_f1.00_s0`) | 210 | 694,500 | 0.452 at 0, 0.056 at 50k, 0.066 at 100k |
+  | weight held at 1.0 (#47), 60k-step check | 1.0 | 132 | 0.470 at 0, 0.060 at 30k, 0.079 at 60k |
+  | weight held, starting at 0.02, 60k-step check | 0.02 | 17 | 0.470 at 0, 0.086 at 30k, 0.069 at 60k |
+  | weight held, plus demos in every batch, 60k-step check | 1.0 | 164 | 0.470 at 0, 0.090 at 30k, 0.113 at 60k |
+
+- **What it showed.** Holding the weight removes the blowup but not the drift: in every variant the
+  actor leaves the BC policy as soon as it is unfrozen. So the cause is the actor following a
+  critic that has only seen 20k steps of the BC policy's own data, not the entropy term alone.
+- **Next fix to try:** a BC term in SAC's actor loss (as in TD3+BC), which keeps the actor near the
+  demos until the critic is good enough. Not planned unless D3 keeps this hybrid; SAC with demos in
+  every batch (no BC init) already works better.
+
 ## Watch list for the training runs
 
 Things the setup makes likely. Check each one; keep the ones that happen.
@@ -100,7 +135,7 @@ Things the setup makes likely. Check each one; keep the ones that happen.
 | RL hovers near the goal and never crosses 95% (**seen in SAC**, see above; `env_success` alone did not fix it) | The env pays up to 1 per step and ends the episode on success. With gamma = 0.99, hovering at 94% is worth ~94 forever, finishing is worth 1. Finishing is *penalised* | `avg_max_reward` near 0.9-1.0 while success stays low; long episodes | the `env_success` variant: a terminal bonus of 1/(1-gamma) |
 | Seeds that never learn (**seen in PPO, all 3 seeds**, see above) | the reward is 0 until the T overlaps the goal; random pushing rarely gets it there | flat 0 success and `avg_max_reward` for one seed while others rise | report it (that's why there are 3 seeds); shaping arms |
 | Reward hacking under shaping (not seen in MM-6: env coverage rose with `reach` and `reach_goal`) | the reach term pays for being near the T, not for pushing it | shaped return rises, env success doesn't; GIF shows the agent hugging the T | lower `reach_weight`; the bandit should drop that arm |
-| BC-initialised SAC forgets the demos | a random critic drags the actor off the BC policy in the first updates | success at step 0 (BC alone) higher than after 50k steps | `critic_warmup_steps` (actor frozen); raise it if needed |
+| BC-initialised SAC forgets the demos (**seen**, see above; the critic warmup didn't prevent it) | a random critic drags the actor off the BC policy in the first updates | success at step 0 (BC alone) higher than after 50k steps | `critic_warmup_steps` (actor frozen); raise it if needed |
 | BC averages two ways around the T | MSE regression on multimodal demos | BC agent drives into the T's corner; Diffusion Policy goes around | that's the point of Diffusion Policy; show both GIFs |
 | Small-demo imitation overfits | same number of gradient steps for 21 demos as for 206 = 10x the epochs | success at the 25% checkpoint higher than at 100% | report the per-checkpoint curve; don't tune steps on test seeds |
 | UCB spreads the budget evenly (not seen in MM-6: 11-14 of 20 pulls on one arm) | the bonus is larger than the score gaps | pulls per arm in `plots/ucb_vs_even.png` near 5/5/5/5 | lower `c` (tests show the trade-off) |
@@ -129,5 +164,8 @@ Things the setup makes likely. Check each one; keep the ones that happen.
   (entry above). GIF: TODO(measure), `scripts/make_gifs.py`.
 
 ### Hybrid
-- Most common failure:
-- Why:
+- Most common failure: BC→SAC drops the BC policy within 50k steps and ends below an
+  untrained policy; SAC with demos in every batch learns faster than SAC but still holds the T
+  under the bar (0-2/50 at 1M).
+- Why: an actor that follows a critic trained on little data (entry above); the demos hold no
+  successful transition. GIF: TODO(measure), `scripts/make_gifs.py`.
