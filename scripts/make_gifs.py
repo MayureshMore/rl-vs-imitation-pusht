@@ -1,6 +1,6 @@
 """Rollout GIFs for the README: one success and one failure per method.
 
-    python scripts/make_gifs.py                 # every method in results/evals.csv
+    python scripts/make_gifs.py                 # every method in results/evals/
     python scripts/make_gifs.py sac diffusion   # just these
 
 Uses each method's final checkpoint (seed 0, or the first run found; for imitation the run with
@@ -18,7 +18,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pushtbench.evaluate import GIF_DIR, run_episodes
 from pushtbench.policies import load_policy
-from pushtbench.results import REPO_ROOT, evals_csv
+from pushtbench.results import REPO_ROOT, load_evals
 
 SKIP = {"random", "ucb_arm", "even_arm"}
 
@@ -48,14 +48,14 @@ def policy_kind(row: pd.Series) -> tuple[str, str | None]:
 
 
 def main() -> None:
-    df = pd.read_csv(evals_csv(), dtype=str)
+    df = load_evals(dtype=str)
     rows = pick_checkpoints(df)
     wanted = sys.argv[1:] or list(rows)
     index_path = GIF_DIR / "index.json"
     index = json.loads(index_path.read_text()) if index_path.exists() else {}
     for m in wanted:
         if m not in rows:
-            print(f"skip {m}: not in evals.csv")
+            print(f"skip {m}: not in results/evals/")
             continue
         row = rows[m]
         kind, algo = policy_kind(row)

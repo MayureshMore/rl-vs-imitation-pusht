@@ -1,0 +1,26 @@
+{
+  "episodes": 206,
+  "frames": 25650,
+  "episode_length": {
+    "min": 49,
+    "median": 122.0,
+    "max": 246
+  },
+  "replay_max_keypoint_error_px": {
+    "median": 4.408852794313134e-05,
+    "max": 0.2774589693874532,
+    "episodes_within_1px": 206
+  },
+  "next_reward_max_abs_error": 4.1336565981264783e-07,
+  "dataset_success_flags": 0,
+  "max_coverage_in_recorded_frames": {
+    "min": 0.7724941828897791,
+    "median": 0.8510782233791225,
+    "max": 0.9014353401441149
+  },
+  "coverage_after_final_action": {
+    "median": 0.8969093782358422,
+    "max": 0.9661294640960739,
+    "episodes_above_95pct": 7
+  }
+}

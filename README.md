@@ -26,7 +26,7 @@ steps (**TODO(measure)** CPU-hours) to reach **TODO(measure)%**.
 |---|---|
 | Training curves (every run) | _W&B project link_ |
 | Results table | [results/SUMMARY.md](results/SUMMARY.md) |
-| Every evaluation, one row each | [results/evals.csv](results/evals.csv) |
+| Every evaluation, one file per run | [results/evals/](results/evals) |
 | Per-episode results | [results/eval_details/](results/eval_details) |
 | How the evaluation works | [docs/eval_protocol.md](docs/eval_protocol.md) |
 
@@ -164,7 +164,7 @@ Versions: LeRobot 0.4.4, gym-pusht 0.1.8, Stable-Baselines3 2.9.2, Gymnasium 1.4
 | [scripts/](scripts) | Training wrappers, the pretrained reproduction, demo checks, plots, GIFs |
 | [configs/](configs) | SAC / PPO / hybrid / bandit settings; the demo subsets |
 | [notebooks/train_il_colab.ipynb](notebooks/train_il_colab.ipynb) | GPU runs for Diffusion Policy and ACT |
-| [results/](results) | `evals.csv` (one row per evaluation), `il_runs.csv` (GPU hours), `ucb_log.csv`, per-episode JSON |
+| [results/](results) | `evals/<run_id>.csv` (one row per evaluation), `il_runs.csv` (GPU hours), `ucb_log.csv`, per-episode JSON |
 | [docs/](docs) | Setup, evaluation protocol, demo-data checks, failure analysis, interview prep |
 | [NOTES.md](NOTES.md) | Lab notebook by date |
 | [PLAN.md](PLAN.md) | Week-by-week checklist |

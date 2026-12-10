@@ -105,6 +105,7 @@ class LeRobotPolicy:
             pretrained_path=path,
             preprocessor_overrides={"device_processor": {"device": device}},
         )
+        check_norm_stats(self.pre, self.post, path=path)
         self.device = device
         self.type = cfg.type
 
@@ -123,6 +124,30 @@ class LeRobotPolicy:
         batch = self.pre(batch)
         action = self.post(self.policy.select_action(batch))
         return action.to("cpu").numpy().reshape(-1)[:2].astype(np.float32)
+
+
+def check_norm_stats(*pipelines, path: str = "") -> None:
+    """Refuse a checkpoint whose (un)normalizer has no stats for a feature it should normalize.
+
+    LeRobot's normalizer passes such a feature through unchanged, so the policy runs but its actions
+    are in normalized units: a checkpoint migrated without its stats outputs (1, 1) px on every step
+    and silently scores 0%.
+    """
+    from lerobot.configs.types import NormalizationMode
+
+    for pipe in pipelines:
+        for step in getattr(pipe, "steps", []):
+            if not hasattr(step, "norm_map") or not hasattr(step, "features"):
+                continue
+            stats = getattr(step, "_tensor_stats", None) or {}
+            missing = [
+                key
+                for key, feat in step.features.items()
+                if step.norm_map.get(feat.type, NormalizationMode.IDENTITY) != NormalizationMode.IDENTITY
+                and key not in stats
+            ]
+            if missing:
+                raise ValueError(f"{path}: {type(step).__name__} has no normalization stats for {missing}")
 
 
 def _best_device() -> str:

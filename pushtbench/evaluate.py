@@ -137,7 +137,7 @@ def evaluate_and_log(
     log: bool = True,
     progress: bool = False,
 ) -> dict:
-    """Run the test protocol, append one row to results/evals.csv and save per-episode JSON."""
+    """Run the test protocol, append one row to results/evals/<run_id>.csv and save per-episode JSON."""
     res = run_episodes(
         policy, n_episodes=n_episodes, seed_start=TEST_SEED_START, gif_prefix=gif_prefix, progress=progress
     )
