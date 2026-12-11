@@ -26,3 +26,4 @@ Refs #
 
 - [ ] CONTRIBUTIONS.md updated
 - [ ] docs/decisions.md updated if a design or evaluation decision changed
+- [ ] README.md and ARCHITECTURE.md updated if this adds or changes a feature, module, script, results file or interface (or: not needed, because ...)
