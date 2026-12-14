@@ -127,9 +127,12 @@ updated in the same PR.
 | RL, BC, hybrids, bandit, evaluation | Laptop CPU, seeds in parallel | `scripts/run_seeds.sh` |
 | Diffusion Policy, ACT | GPU (Colab / Kaggle) | `notebooks/train_il_colab.ipynb` |
 | Lint, secret scan, tests | GitHub Actions | `.github/workflows/ci.yml` |
+| Docs-in-step check | GitHub Actions | `.github/workflows/docs.yml` |
 
 ## 6. Keeping this file true
 
 Update this file in the same PR when a module is added, removed or renamed, when an arrow in the
 diagram changes (a new data source, results file or caller), or when an interface in
-`docs/plan.md` section 2 changes. The PR template has a checkbox for it.
+`docs/plan.md` section 2 changes. The PR template has a checkbox for it, and the Docs check
+(`.github/workflows/docs.yml`) fails a PR that changes `pushtbench/` or `scripts/` without
+touching this file or the README, unless its description says `Docs not needed: <reason>`.

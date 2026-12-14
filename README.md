@@ -196,7 +196,9 @@ flowchart LR
 | Merge | `main` is protected: CI green, 1 approval, rebase-merge so every commit keeps its author | GitHub branch protection |
 
 **Docs stay current:** a PR that adds a feature, a module, a script or a results file updates
-this README and [ARCHITECTURE.md](ARCHITECTURE.md) in the same PR (PR-template checkbox).
+this README and [ARCHITECTURE.md](ARCHITECTURE.md) in the same PR. The Docs check
+([.github/workflows/docs.yml](.github/workflows/docs.yml)) fails a PR that changes `pushtbench/`
+or `scripts/` without touching either file, unless its description says `Docs not needed: <reason>`.
 
 ## Repo layout
 
