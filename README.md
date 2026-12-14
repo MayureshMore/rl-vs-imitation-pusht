@@ -17,6 +17,7 @@ by the same 50-episode evaluation on the same seeds.
 | Shared evaluation, compute and cost accounting, results pipeline and plots | Shradha Pujari (SP) |
 
 Who did what, PR by PR: [CONTRIBUTIONS.md](CONTRIBUTIONS.md). Plan and interfaces: [docs/plan.md](docs/plan.md).
+How the code fits together (diagram, data flow, modules): [ARCHITECTURE.md](ARCHITECTURE.md).
 
 **Headline (same keypoint observations):** with **TODO(measure)** demos, Diffusion Policy reached
 **TODO(measure)%** success (**TODO(measure)** GPU-hours); SAC needed **TODO(measure) M** environment
@@ -121,11 +122,35 @@ rate; with 50 episodes they are about ±13 points. Compute is wall-clock trainin
 evaluation excluded, next to the hardware it ran on. Full protocol:
 [docs/eval_protocol.md](docs/eval_protocol.md).
 
+## Tech stack
+
+| Layer | Tools |
+|---|---|
+| Simulator | gym-pusht 0.1.8 (pymunk physics), Gymnasium 1.4.0 |
+| Imitation | LeRobot 0.4.4 (Diffusion Policy, ACT), PyTorch 2.10.0 |
+| RL | Stable-Baselines3 2.9.2 (SAC, PPO) |
+| Data | Hugging Face datasets `lerobot/pusht`, `lerobot/pusht_keypoints` (read only) |
+| Results | pandas, matplotlib, imageio, shapely; Weights & Biases for training curves |
+| Quality | pytest, ruff, gitleaks via pre-commit; GitHub Actions CI |
+| Compute | Laptop CPU for RL and evaluation; Colab / Kaggle GPU for imitation |
+
+## Local setup
+
+1. **Clone** and enter the repo:
+   `git clone https://github.com/MayureshMore/rl-vs-imitation-pusht.git && cd rl-vs-imitation-pusht`
+2. **Create the env** (Python 3.10, installs this repo in editable mode):
+   `conda env create -f environment.yml && conda activate pusht`
+3. **Keep only headless OpenCV** (avoids a double-SDL crash on macOS; why: [docs/setup.md](docs/setup.md)):
+   `pip uninstall -y opencv-python opencv-python-headless && pip install opencv-python-headless==4.12.0.88`
+4. **Secrets:** `cp .env.example .env` and fill in `WANDB_API_KEY` (and `HF_TOKEN` if needed). `.env` is git-ignored.
+5. **Hooks:** `pip install pre-commit && pre-commit install`
+6. **Check:** `pytest -q` (about 10 s) and `pre-commit run --all-files`.
+
+GPU training runs from [notebooks/train_il_colab.ipynb](notebooks/train_il_colab.ipynb) instead.
+
 ## Reproduce
 
 ```bash
-conda env create -f environment.yml && conda activate pusht   # then the OpenCV step in docs/setup.md
-pytest -q
 python scripts/check_demos.py                 # demo/simulator checks -> results/demo_check.json
 
 # Week 6: reproduce the pretrained Diffusion Policy before training anything
@@ -148,6 +173,33 @@ python scripts/make_gifs.py                   # media/gifs/ + the rollout table
 
 Versions: LeRobot 0.4.4, gym-pusht 0.1.8, Stable-Baselines3 2.9.2, Gymnasium 1.4.0, torch 2.10.0.
 
+## How a change lands
+
+```mermaid
+flowchart LR
+    A["Issue"] --> B["Branch<br/>initials/type/desc"]
+    B --> C["Commits<br/>pre-commit runs"]
+    C --> D["PR from template"]
+    D --> E["CI: lint + tests"]
+    E --> F["1 review from another<br/>workstream (CODEOWNERS)"]
+    F --> G["Rebase and merge<br/>into main"]
+```
+
+| Step | What happens | Where it is set |
+|---|---|---|
+| Branch | `<initials>/<type>/<short-desc>`, e.g. `sp/feat/provenance-columns`; never commit to `main` | [CLAUDE.md](CLAUDE.md) section 3 |
+| Commit | Conventional Commits (`feat`, `fix`, `exp`, `docs`, ...), author = who did the work | [CLAUDE.md](CLAUDE.md) section 4 |
+| Pre-commit | gitleaks secret scan, ruff lint + format, YAML/JSON checks, large-file guard (2 MB) | [.pre-commit-config.yaml](.pre-commit-config.yaml) |
+| PR | What / why / how tested / results (run IDs, `results/` paths), under ~400 lines; checklist covers CONTRIBUTIONS, decisions and docs | [.github/pull_request_template.md](.github/pull_request_template.md) |
+| CI | Same pre-commit hooks on all files, then `pytest -q` on CPU torch with W&B disabled | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
+| Review | Reviewer requested by file owner; must be a different workstream | [.github/CODEOWNERS](.github/CODEOWNERS) |
+| Merge | `main` is protected: CI green, 1 approval, rebase-merge so every commit keeps its author | GitHub branch protection |
+
+**Docs stay current:** a PR that adds a feature, a module, a script or a results file updates
+this README and [ARCHITECTURE.md](ARCHITECTURE.md) in the same PR. The Docs check
+([.github/workflows/docs.yml](.github/workflows/docs.yml)) fails a PR that changes `pushtbench/`
+or `scripts/` without touching either file, unless its description says `Docs not needed: <reason>`.
+
 ## Repo layout
 
 | Path | What it is |
@@ -165,6 +217,9 @@ Versions: LeRobot 0.4.4, gym-pusht 0.1.8, Stable-Baselines3 2.9.2, Gymnasium 1.4
 | [configs/](configs) | SAC / PPO / hybrid / bandit settings; the demo subsets |
 | [notebooks/train_il_colab.ipynb](notebooks/train_il_colab.ipynb) | GPU runs for Diffusion Policy and ACT |
 | [results/](results) | `evals/<run_id>.csv` (one row per evaluation), `il_runs.csv` (GPU hours), `ucb_log.csv`, per-episode JSON |
+| [tests/](tests) | pytest suite, including the frozen workstream interfaces (`test_interfaces.py`) |
+| [.github/](.github) | CI workflow, PR template, CODEOWNERS |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | System diagram, data flow, modules and how they interact |
 | [docs/](docs) | Setup, evaluation protocol, demo-data checks, failure analysis, interview prep |
 | [NOTES.md](NOTES.md) | Lab notebook by date |
 | [PLAN.md](PLAN.md) | Week-by-week checklist |

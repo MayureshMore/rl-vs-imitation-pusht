@@ -26,3 +26,4 @@ Refs #
 
 - [ ] CONTRIBUTIONS.md updated
 - [ ] docs/decisions.md updated if a design or evaluation decision changed
+- [ ] README.md and ARCHITECTURE.md updated if this adds or changes a feature, module, script, results file or interface. If not needed, write `Docs not needed: <reason>` here (the Docs check needs one or the other when `pushtbench/` or `scripts/` change)

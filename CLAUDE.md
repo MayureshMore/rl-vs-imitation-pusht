@@ -152,3 +152,8 @@ Environment: `conda env create -f environment.yml && conda activate pusht`, then
 `docs/setup.md`. Tests: `pytest -q`. Lint/format: `pre-commit run --all-files`.
 Results never get typed by hand: `scripts/plot_results.py` writes `results/SUMMARY.md`; unmeasured
 numbers are `TODO(measure)`.
+
+Docs follow the code: before opening a PR that adds or changes a feature, module, script, results
+file or interface, check `README.md` (setup, layout, workflow) and `ARCHITECTURE.md` (diagram,
+data flow, module table) against the diff and update them in the same PR. After a major PR merges,
+the next session on `main` rereads both against the merged code and fixes any drift in a `docs:` PR.

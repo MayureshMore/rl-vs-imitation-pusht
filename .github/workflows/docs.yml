@@ -1,0 +1,31 @@
+name: Docs
+
+# Separate from CI so editing the PR description reruns only this cheap check, not the test suite.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+jobs:
+  docs-in-step:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Code changes come with README.md / ARCHITECTURE.md updates
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          changed=$(git diff --name-only "$BASE"...HEAD)
+          echo "$changed"
+          if ! echo "$changed" | grep -qE '^(pushtbench|scripts)/'; then
+            echo "No pushtbench/ or scripts/ changes: nothing to check."
+          elif echo "$changed" | grep -qxE 'README\.md|ARCHITECTURE\.md'; then
+            echo "Docs updated alongside the code."
+          elif printf '%s' "$BODY" | grep -qi 'docs not needed:'; then
+            echo "PR description says docs are not needed."
+          else
+            echo "::error::pushtbench/ or scripts/ changed but README.md and ARCHITECTURE.md did not. Update them, or add 'Docs not needed: <reason>' to the PR description."
+            exit 1
+          fi
