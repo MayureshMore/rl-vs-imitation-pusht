@@ -50,3 +50,6 @@ over the evaluation and results code listed above under MM.
 - 2026-12-01: `eval_pretrained.sh` loads `lerobot/diffusion_pusht` directly (the Hub checkpoint
   was converted upstream, and re-migrating it dropped its normalization stats); `LeRobotPolicy`
   now refuses a checkpoint without stats (SP-10, #11).
+- 2026-12-13: `ARCHITECTURE.md` (system diagram, data flow, module table, workstream handoffs);
+  README tech stack, numbered local setup and the branch-to-merge workflow; PR-template checkbox
+  and CLAUDE.md rule that keep both docs in step with merged code.
