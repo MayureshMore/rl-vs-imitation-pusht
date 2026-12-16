@@ -13,7 +13,7 @@ by the same 50-episode evaluation on the same seeds.
 | Workstream | Owner |
 |---|---|
 | RL: Push-T wrapper for Stable-Baselines3, SAC (+ PPO, hybrids, UCB); project lead | Mayuresh More (MM) |
-| Imitation: Diffusion Policy at several demo fractions (+ ACT, BC) | Zeel Patel (ZP) |
+| Imitation: Diffusion Policy at several demo fractions (+ ACT, BC) | Shradha Pujari (SP); Zeel Patel (ZP) until 2026-12-07 |
 | Shared evaluation, compute and cost accounting, results pipeline and plots | Shradha Pujari (SP) |
 
 Who did what, PR by PR: [CONTRIBUTIONS.md](CONTRIBUTIONS.md). Plan and interfaces: [docs/plan.md](docs/plan.md).

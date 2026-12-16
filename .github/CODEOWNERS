@@ -1,7 +1,7 @@
 # Review requests follow workstream ownership (see CLAUDE.md section 12).
 # Later rules win, so the default owner (the lead) comes first.
 
-*                               @MayureshMore
+*                               @MayureshMore @Shradhapujari
 
 # RL: Push-T wrapper for SB3, SAC, PPO, hybrids, UCB (MM)
 /pushtbench/envs.py             @MayureshMore
@@ -15,19 +15,19 @@
 /tests/test_envs.py             @MayureshMore
 /tests/test_ucb.py              @MayureshMore
 
-# Imitation: Diffusion Policy at demo fractions, ACT, BC (ZP)
-/pushtbench/demos.py            @zeelpatel2
-/pushtbench/bc.py               @zeelpatel2
-/pushtbench/lerobot_train.py    @zeelpatel2
-/scripts/train_il.sh            @zeelpatel2
-/scripts/eval_il.py             @zeelpatel2
-/scripts/eval_pretrained.sh     @zeelpatel2
-/scripts/make_subsets.py        @zeelpatel2
-/scripts/check_demos.py         @zeelpatel2
-/configs/il/                    @zeelpatel2
-/notebooks/                     @zeelpatel2
-/docs/demo_data.md              @zeelpatel2
-/tests/test_demos.py            @zeelpatel2
+# Imitation: Diffusion Policy at demo fractions, ACT, BC (SP from 2026-12-07)
+/pushtbench/demos.py            @Shradhapujari
+/pushtbench/bc.py               @Shradhapujari
+/pushtbench/lerobot_train.py    @Shradhapujari
+/scripts/train_il.sh            @Shradhapujari
+/scripts/eval_il.py             @Shradhapujari
+/scripts/eval_pretrained.sh     @Shradhapujari
+/scripts/make_subsets.py        @Shradhapujari
+/scripts/check_demos.py         @Shradhapujari
+/configs/il/                    @Shradhapujari
+/notebooks/                     @Shradhapujari
+/docs/demo_data.md              @Shradhapujari
+/tests/test_demos.py            @Shradhapujari
 
 # Shared evaluation, compute/cost accounting, results pipeline, plots (SP)
 /pushtbench/evaluate.py         @Shradhapujari

@@ -110,3 +110,13 @@ entry that says why. Owner: the lead (MM).
   read; `load_evals()` warns if one is present, so its rows are split into per-run files rather
   than silently dropped. `il_runs.csv` and `ucb_log.csv` keep one file each, since each has a
   single writer.
+
+## 2026-12-07: restructure; SP owns imitation and evaluation, no new RL runs
+- **Decision (MM, lead):** SP owns Diffusion Policy at the demo fractions, the demos-vs-rollouts
+  analysis, the shared evaluation, compute and cost accounting, statistics, the results pipeline
+  and plots. MM keeps the RL workstream with no new runs, the RL write-up and the README headline.
+  SP is backup. ZP leaves P5; her BC baseline and demo check stay credited to her.
+- **Why:** ZP now leads P2, and the P5 critical path is the Diffusion Policy runs, which were
+  waiting on her. The RL side is already run (SAC with 3 seeds, PPO, hybrids, UCB).
+- **Consequences:** `CLAUDE.md` section 12 and `.github/CODEOWNERS` move the imitation paths
+  from ZP to SP. The evaluation protocol is unchanged.
